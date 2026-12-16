@@ -16,3 +16,11 @@ dist
 examples
 blueprints
 languages
+node_modules
+package.json
+package-lock.json
+eslint.config.mjs
+.stylelintrc.json
+.stylelintignore
+.editorconfig
+.claude

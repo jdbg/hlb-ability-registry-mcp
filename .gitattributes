@@ -15,3 +15,22 @@
 /examples         export-ignore
 /blueprints       export-ignore
 /languages        export-ignore
+
+/.editorconfig export-ignore
+/.claude export-ignore
+/README.md export-ignore
+/CHANGELOG.md export-ignore
+/package.json export-ignore
+/package-lock.json export-ignore
+/phpunit.xml.dist export-ignore
+/eslint.config.mjs export-ignore
+/.eslintrc* export-ignore
+/.stylelintrc* export-ignore
+/webpack.config.js export-ignore
+/playwright.config.* export-ignore
+/node_modules export-ignore
+/vendor export-ignore
+/tests export-ignore
+/bin export-ignore
+/docs export-ignore
+/.stylelintignore export-ignore
