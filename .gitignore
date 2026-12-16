@@ -9,7 +9,6 @@ Thumbs.db
 /vendor/
 /node_modules/
 composer.lock
-package-lock.json
 
 # Logs
 *.log

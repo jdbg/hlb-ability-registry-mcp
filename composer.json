@@ -14,7 +14,7 @@
 		"php": ">=7.4"
 	},
 	"require-dev": {
-		"humanmade/coding-standards": "^2.3"
+		"humanmade/coding-standards": "^2.5"
 	},
 	"config": {
 		"allow-plugins": {

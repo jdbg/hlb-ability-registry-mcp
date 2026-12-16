@@ -207,3 +207,15 @@ settings changes the exposed tool set.
   argument (`switch_to_blog()`), plus a `hlb/list-sites` ability for discovery. Opt-in from the
   network settings page; capabilities are enforced on the target subsite.
 - Ability categories are registered with a description, as required by WP 6.9/7.x.
+
+## Releasing
+
+Releases are automatic:
+
+1. In a PR, bump the version: the plugin header `Version`, plus `readme.txt` `Stable tag`, `package.json`, `block.json` and the version constant where the plugin has them. The release fails if any of them differ.
+2. Merge the PR to `main`.
+
+`.github/workflows/release.yml` then runs lint, builds the plugin, publishes it to wordpress.org, and creates the `vx.y.z` tag and GitHub release with the plugin zip attached. A failed run creates no tag, so the next push to `main` retries. To publish a tag this workflow created again, run the Release workflow by hand with that tag.
+
+Work on short-lived branches (`feature/*`, `fix/*`, `chore/*`, `ci/*`) off `main`. Merged branches are deleted automatically.
+
