@@ -36,6 +36,13 @@ final class Plugin {
 	private $settings;
 
 	/**
+	 * Audit recorder.
+	 *
+	 * @var Audit\Recorder|null
+	 */
+	private $recorder = null;
+
+	/**
 	 * Retrieve the singleton.
 	 *
 	 * @return Plugin
@@ -67,7 +74,14 @@ final class Plugin {
 		if ( is_admin() ) {
 			( new Admin( $this->registry, $this->settings ) )->hooks();
 			( new Dependency() )->hooks();
+			( new Audit\Admin() )->hooks();
 		}
+
+		// Audit log.
+		Audit\Store::maybe_install();
+		$this->recorder = new Audit\Recorder( $this->registry, $this->settings );
+		$this->recorder->hooks();
+		( new Audit\Privacy() )->hooks();
 
 		// Abilities registration (always, so wp-abilities/v1 + Command Palette see them).
 		( new Abilities( $this->registry, $this->settings ) )->hooks();
@@ -94,6 +108,24 @@ final class Plugin {
 	 */
 	public function registry() {
 		return $this->registry;
+	}
+
+	/**
+	 * Accessor for the audit recorder.
+	 *
+	 * @return Audit\Recorder|null
+	 */
+	public function recorder() {
+		return $this->recorder;
+	}
+
+	/**
+	 * Deactivation handler. Stops the audit retention cron.
+	 *
+	 * @return void
+	 */
+	public static function on_deactivation() {
+		wp_clear_scheduled_hook( Audit\Store::CRON_HOOK );
 	}
 
 	/**

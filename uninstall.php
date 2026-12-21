@@ -31,3 +31,10 @@ if ( is_multisite() ) {
 } else {
 	delete_option( HLB_MCP_SITE_OPTION );
 }
+
+// Audit log: network-wide table, settings and retention cron.
+global $wpdb;
+$wpdb->query( "DROP TABLE IF EXISTS {$wpdb->base_prefix}hlb_mcp_log" ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- fixed table name.
+delete_site_option( 'hlb_mcp_audit' );
+delete_site_option( 'hlb_mcp_audit_db' );
+wp_clear_scheduled_hook( 'hlb_mcp_audit_purge' );

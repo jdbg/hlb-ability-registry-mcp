@@ -132,6 +132,11 @@ class Server {
 	 * @return string|null
 	 */
 	private function observability_handler() {
+		// Check the interface before naming our class: loading a class that
+		// implements a missing interface is fatal.
+		if ( interface_exists( '\\WP\\MCP\\Infrastructure\\Observability\\Contracts\\McpObservabilityHandlerInterface' ) ) {
+			return Audit\Observer::class;
+		}
 		$class = '\\WP\\MCP\\Infrastructure\\Observability\\NullMcpObservabilityHandler';
 		return class_exists( $class ) ? $class : null;
 	}
