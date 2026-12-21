@@ -55,6 +55,7 @@ spl_autoload_register(
 
 // Lifecycle hooks must be registered at top level.
 register_activation_hook( __FILE__, [ '\HLB\MCP\Plugin', 'on_activation' ] );
+register_deactivation_hook( __FILE__, [ '\HLB\MCP\Plugin', 'on_deactivation' ] );
 
 // Boot.
 \HLB\MCP\Plugin::instance();

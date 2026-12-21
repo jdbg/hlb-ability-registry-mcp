@@ -140,24 +140,45 @@ class Abilities {
 				}
 				return call_user_func( $handler, $input );
 			},
-			'permission_callback' => function ( $input = [] ) use ( $capability, $network, $self ) {
-				$input = is_array( $input ) ? $input : [];
+			'permission_callback' => function ( $input = [] ) use ( $id, $capability, $network, $self ) {
+				$input   = is_array( $input ) ? $input : [];
+				$allowed = false;
 				if ( $network && ! empty( $input['site'] ) ) {
 					$blog_id = $self->resolve_blog_id( $input['site'] );
-					if ( ! $blog_id ) {
-						return false;
+					if ( $blog_id ) {
+						switch_to_blog( $blog_id );
+						$allowed = $self->user_can( $capability );
+						restore_current_blog();
 					}
-					switch_to_blog( $blog_id );
+				} else {
 					$allowed = $self->user_can( $capability );
-					restore_current_blog();
-					return $allowed;
 				}
-				return $self->user_can( $capability );
+
+				if ( ! $allowed ) {
+					/**
+					 * Fires when a caller is denied one of this plugin's abilities.
+					 *
+					 * @param string $id    Ability id.
+					 * @param array  $input Call input.
+					 */
+					do_action( 'hlb_mcp_permission_denied', $id, $input );
+				}
+				return $allowed;
 			},
 			'meta'                => [
 				'show_in_rest' => true,
 				'mcp'          => [
-					'public' => true,
+					/**
+					 * Whether the MCP Adapter's default server may run this ability.
+					 *
+					 * Off by default: this plugin's own server is the only MCP route,
+					 * so its logging and limits can't be bypassed through the default
+					 * server's generic execute tool. Does not affect this plugin's server.
+					 *
+					 * @param bool   $expose Whether to expose it on the default server.
+					 * @param string $id     Ability id.
+					 */
+					'public' => (bool) apply_filters( 'hlb_mcp_expose_on_default_server', false, $id ),
 					'type'   => 'tool',
 				],
 				'annotations'  => isset( $def['annotations'] ) ? $def['annotations'] : [
