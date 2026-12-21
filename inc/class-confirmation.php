@@ -31,6 +31,18 @@ class Confirmation {
 	}
 
 	/**
+	 * Whether any call to this ability may need confirmation, so its schema
+	 * gets the `confirm` field.
+	 *
+	 * @param string $id  Ability id.
+	 * @param array  $def Registry definition.
+	 * @return bool
+	 */
+	public static function may_require( $id, array $def ) {
+		return ! empty( $def['annotations']['destructive'] ) || 'hlb/set-post-status' === $id;
+	}
+
+	/**
 	 * Whether this call needs confirmation.
 	 *
 	 * @param string $id    Ability id.
@@ -44,6 +56,9 @@ class Confirmation {
 		// Approving a comment is harmless; only spam and trash need a second step.
 		if ( 'hlb/moderate-comment' === $id ) {
 			$needs = isset( $input['action'] ) && in_array( $input['action'], [ 'spam', 'trash' ], true );
+		}
+		if ( 'hlb/set-post-status' === $id ) {
+			$needs = isset( $input['status'] ) && 'trash' === $input['status'];
 		}
 
 		/**

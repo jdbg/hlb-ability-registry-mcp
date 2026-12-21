@@ -199,8 +199,8 @@ them on this server. In network mode they act on the main site only, because the
 
 ## Confirming destructive abilities
 
-Destructive abilities (delete post, template or pattern, delete a Gravity Forms entry, and moderate
-comment when the action is spam or trash) don't run on the first call. The call returns
+Destructive abilities (delete post, template or pattern, delete a Gravity Forms entry, moderate
+comment when the action is spam or trash, and set post status to trash) don't run on the first call. The call returns
 `confirmation_required`, a message describing what would happen, and a one-time `confirm` token
 valid for five minutes. The agent checks with the user and repeats the call with the same
 arguments plus `confirm`. The token is tied to the user, the connection, the ability and the exact

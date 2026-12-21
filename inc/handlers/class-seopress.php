@@ -99,7 +99,7 @@ class SEOPress {
 			if ( '' === $value ) {
 				delete_post_meta( $id, $meta_key );
 			} else {
-				update_post_meta( $id, $meta_key, $value );
+				update_post_meta( $id, $meta_key, wp_slash( $value ) );
 			}
 		}
 

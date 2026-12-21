@@ -78,11 +78,14 @@ class Blocks {
 			return $result;
 		}
 
+		// Core unslashes on save; serialized attributes contain \u escapes.
 		$saved = wp_update_post(
-			[
-				'ID'           => $post->ID,
-				'post_content' => serialize_blocks( $result ),
-			],
+			wp_slash(
+				[
+					'ID'           => $post->ID,
+					'post_content' => serialize_blocks( $result ),
+				]
+			),
 			true
 		);
 		if ( is_wp_error( $saved ) ) {
