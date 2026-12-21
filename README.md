@@ -21,7 +21,7 @@ activated.
 
 Three systems, wired together by this plugin:
 
-1. **Abilities API** (WordPress core ≥ 6.9) defines *what the site can do*.
+1. **Abilities API** (WordPress core ≥ 7.1) defines *what the site can do*.
 2. **MCP Adapter** projects selected abilities onto an MCP REST endpoint for external clients.
 3. **This plugin** owns the ability registry, the settings UI, and a single resolver that decides
    which abilities are live — feeding both the Abilities registration and the MCP server tool list.
@@ -31,8 +31,8 @@ Every ability maps to a real WordPress capability, checked per request.
 
 ## Requirements
 
-- WordPress **6.9+** (Abilities API in core)
-- PHP **7.4+**
+- WordPress **7.1+**
+- PHP **8.2+**
 - The [MCP Adapter](https://wordpress.org/plugins/mcp-adapter/) plugin, active (network-wide if this plugin is network-activated)
 
 The adapter is declared with a `Requires Plugins: mcp-adapter` header, so WordPress refuses to

@@ -11,7 +11,7 @@
 	],
 	"homepage": "https://github.com/jdbg/hlb-ability-registry-mcp",
 	"require": {
-		"php": ">=7.4"
+		"php": ">=8.2"
 	},
 	"require-dev": {
 		"humanmade/coding-standards": "^2.5"

@@ -7,7 +7,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 A WordPress plugin (**HLB Ability Registry for MCP**) that exposes a curated, admin-controlled set of
 WordPress **Abilities** to the [MCP Adapter](https://wordpress.org/plugins/mcp-adapter/) so
 third-party tools/agents can drive the site over MCP. Multisite-ready and network-activatable.
-Requires WordPress 6.9+ (Abilities API in core), PHP 7.4+, and the MCP Adapter plugin (`Requires Plugins: mcp-adapter`).
+Requires WordPress 7.1+, PHP 8.2+, and the MCP Adapter plugin (`Requires Plugins: mcp-adapter`).
 
 ## Commands
 

@@ -73,7 +73,6 @@ class Recorder {
 	public function hooks() {
 		add_filter( 'mcp_adapter_pre_tool_call', [ $this, 'pre_tool_call' ], 10, 4 );
 		add_filter( 'wp_ability_permission_result', [ $this, 'note_permission' ], 10, 3 );
-		add_action( 'hlb_mcp_permission_denied', [ $this, 'note_denied' ], 10, 2 );
 		add_filter( 'rest_pre_dispatch', [ $this, 'rest_start' ], 10, 1 );
 		add_filter( 'rest_post_dispatch', [ $this, 'record_rest' ], 10, 3 );
 		add_action( Store::CRON_HOOK, [ Store::class, 'purge' ] );
@@ -152,7 +151,7 @@ class Recorder {
 	}
 
 	/**
-	 * Flag a denied permission check (WP 7.1+), so the entry reads "denied".
+	 * Flag a denied permission check, so the entry reads "denied".
 	 *
 	 * @param bool|\WP_Error $result       Permission result.
 	 * @param string         $ability_name Ability name.
@@ -169,14 +168,13 @@ class Recorder {
 	/**
 	 * Flag a denial, keeping its input and target site. The adapter checks
 	 * permission before `mcp_adapter_pre_tool_call`, so denied calls only
-	 * reach us here. Also fired by this plugin's own permission callbacks,
-	 * which covers WP 6.9 and 7.0 (no permission result filter).
+	 * reach us here.
 	 *
 	 * @param string $ability_name Ability name.
 	 * @param mixed  $input        Call input.
 	 * @return void
 	 */
-	public function note_denied( $ability_name = '', $input = null ) {
+	private function note_denied( $ability_name = '', $input = null ) {
 		$input = is_object( $input ) ? (array) $input : ( is_array( $input ) ? $input : [] );
 
 		$this->pending['denied'] = true;

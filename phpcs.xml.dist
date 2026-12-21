@@ -11,8 +11,8 @@
 	<arg name="colors" />
 
 	<!-- Matches the plugin header. -->
-	<config name="testVersion" value="7.4-" />
-	<config name="minimum_wp_version" value="6.9" />
+	<config name="testVersion" value="8.2-" />
+	<config name="minimum_wp_version" value="7.1" />
 
 	<rule ref="vendor/humanmade/coding-standards" />
 
