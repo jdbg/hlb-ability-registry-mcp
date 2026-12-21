@@ -43,6 +43,13 @@ final class Plugin {
 	private $recorder = null;
 
 	/**
+	 * OAuth integration.
+	 *
+	 * @var OAuth\Integration|null
+	 */
+	private $oauth = null;
+
+	/**
 	 * Retrieve the singleton.
 	 *
 	 * @return Plugin
@@ -83,6 +90,10 @@ final class Plugin {
 		$this->recorder->hooks();
 		( new Audit\Privacy() )->hooks();
 
+		// OAuth, when an OAuth server plugin is active.
+		$this->oauth = new OAuth\Integration( $this->settings );
+		$this->oauth->hooks();
+
 		// Abilities registration (always, so wp-abilities/v1 + Command Palette see them).
 		( new Abilities( $this->registry, $this->settings ) )->hooks();
 
@@ -117,6 +128,15 @@ final class Plugin {
 	 */
 	public function recorder() {
 		return $this->recorder;
+	}
+
+	/**
+	 * Accessor for the OAuth integration.
+	 *
+	 * @return OAuth\Integration|null
+	 */
+	public function oauth() {
+		return $this->oauth;
 	}
 
 	/**

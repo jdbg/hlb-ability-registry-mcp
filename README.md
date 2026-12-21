@@ -69,6 +69,26 @@ Passwords** (WordPress core) over HTTP Basic auth; each ability is additionally 
 user's capabilities. See [`examples/.mcp.json`](examples/.mcp.json) for a ready-to-use client
 config (Claude Code format) and [`examples/README.md`](examples/README.md) for setup steps.
 
+### OAuth
+
+Application Passwords work everywhere. For clients that sign in with OAuth (such as Claude's
+custom connectors), install an OAuth server plugin. This plugin doesn't issue tokens itself; it
+detects the OAuth server and adapts it to the MCP endpoint:
+
+- The 401 challenge on the MCP route points to protected resource metadata for the endpoint
+  itself, so the advertised `resource` matches the endpoint URL exactly (clients such as Claude
+  require that).
+- That metadata advertises header tokens only, and the MCP route refuses `?access_token=`.
+- The audit log records the OAuth client as the connection.
+
+Supported out of the box: [OAuth 2 for WordPress](https://github.com/WP-API/OAuth2) and
+compatible forks. For Claude's custom connectors use a version with client ID metadata document
+(CIMD) support, so Claude can register itself without a client secret. Needs pretty permalinks,
+because the endpoint must have its own path.
+
+Other OAuth servers can plug in by implementing `HLB\MCP\OAuth\Provider` and returning it from the
+`hlb_mcp_oauth_provider` filter (return `null` to turn OAuth support off).
+
 ## Included abilities
 
 Grouped by category. ✅ = enabled by default (read-only); ⬜ = off by default (write/destructive
