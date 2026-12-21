@@ -126,8 +126,13 @@ class Abilities {
 			'label'               => $def['label'],
 			'description'         => $def['description'],
 			'category'            => self::CATEGORY_PREFIX . $def['category'],
-			'execute_callback'    => function ( $input = [] ) use ( $handler, $network, $self ) {
+			'execute_callback'    => function ( $input = [] ) use ( $id, $def, $handler, $network, $self ) {
 				$input = is_array( $input ) ? $input : [];
+				$held  = Confirmation::gate( $id, $def, $input );
+				if ( null !== $held ) {
+					return $held;
+				}
+				$input = Confirmation::strip( $input );
 				if ( $network && ! empty( $input['site'] ) ) {
 					$blog_id = $self->resolve_blog_id( $input['site'] );
 					if ( ! $blog_id ) {
@@ -191,6 +196,13 @@ class Abilities {
 		}
 		if ( isset( $def['output_schema'] ) ) {
 			$args['output_schema'] = $this->normalize_schema( $def['output_schema'] );
+		}
+
+		if ( ! empty( $def['annotations']['destructive'] ) ) {
+			$schema                                       = isset( $args['input_schema'] ) && is_array( $args['input_schema'] ) ? $args['input_schema'] : [ 'type' => 'object' ];
+			$schema['properties']                         = isset( $schema['properties'] ) ? (array) $schema['properties'] : [];
+			$schema['properties'][ Confirmation::FIELD ] = Confirmation::schema_property();
+			$args['input_schema']                         = $schema;
 		}
 
 		// In network mode, expose a `site` argument on every ability except the site

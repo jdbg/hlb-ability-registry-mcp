@@ -193,6 +193,7 @@ class List_Table extends \WP_List_Table {
 			'denied'  => __( 'Denied', 'hlb-ability-registry-mcp' ),
 			'error'   => __( 'Error', 'hlb-ability-registry-mcp' ),
 			'limited' => __( 'Rate limited', 'hlb-ability-registry-mcp' ),
+			'preview' => __( 'Awaiting confirmation', 'hlb-ability-registry-mcp' ),
 		];
 
 		$out = '<span class="hlb-mcp-status hlb-mcp-status--' . esc_attr( $item['status'] ) . '">' . esc_html( isset( $labels[ $item['status'] ] ) ? $labels[ $item['status'] ] : $item['status'] ) . '</span>';
@@ -239,6 +240,7 @@ class List_Table extends \WP_List_Table {
 			'denied'  => __( 'Denied', 'hlb-ability-registry-mcp' ),
 			'error'   => __( 'Error', 'hlb-ability-registry-mcp' ),
 			'limited' => __( 'Rate limited', 'hlb-ability-registry-mcp' ),
+			'preview' => __( 'Awaiting confirmation', 'hlb-ability-registry-mcp' ),
 		];
 
 		foreach ( $options as $status => $label ) {

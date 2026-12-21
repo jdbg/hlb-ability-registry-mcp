@@ -173,6 +173,20 @@ their own permission checks; the audit log, connection limits, scopes and the ra
 them on this server. In network mode they act on the main site only, because they don't take the
 `site` argument.
 
+## Confirming destructive abilities
+
+Destructive abilities (delete post, template or pattern, delete a Gravity Forms entry, and moderate
+comment when the action is spam or trash) don't run on the first call. The call returns
+`confirmation_required`, a message describing what would happen, and a one-time `confirm` token
+valid for five minutes. The agent checks with the user and repeats the call with the same
+arguments plus `confirm`. The token is tied to the user, the connection, the ability and the exact
+input, and it works once. This applies over MCP and the Abilities REST API. Held calls show as
+"Awaiting confirmation" in the audit log.
+
+Turn it off under **Tools → MCP Audit Log → Settings**, or per call with the
+`hlb_mcp_requires_confirmation` filter. Abilities from core and other plugins aren't covered,
+because this plugin doesn't run them.
+
 ## Connections
 
 **Settings → MCP Connections** lists every Application Password on the site and, with an OAuth
