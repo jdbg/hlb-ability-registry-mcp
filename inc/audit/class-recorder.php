@@ -75,6 +75,7 @@ class Recorder {
 		add_filter( 'wp_ability_permission_result', [ $this, 'note_permission' ], 10, 3 );
 		add_filter( 'rest_pre_dispatch', [ $this, 'rest_start' ], 10, 1 );
 		add_filter( 'rest_post_dispatch', [ $this, 'record_rest' ], 10, 3 );
+		add_action( 'hlb_mcp_confirmation_requested', [ $this, 'note_preview' ] );
 		add_action( Store::CRON_HOOK, [ Store::class, 'purge' ] );
 		add_action( 'init', [ $this, 'schedule_purge' ] );
 	}
@@ -161,8 +162,21 @@ class Recorder {
 	public function note_permission( $result, $ability_name = '', $input = null ) {
 		if ( true !== $result && in_array( $ability_name, $this->settings->enabled_ids(), true ) ) {
 			$this->note_denied( $ability_name, $input );
+			if ( is_wp_error( $result ) ) {
+				$this->pending['error_code'] = $result->get_error_code();
+				$this->pending['message']    = $result->get_error_message();
+			}
 		}
 		return $result;
+	}
+
+	/**
+	 * Flag that the current call was held for confirmation.
+	 *
+	 * @return void
+	 */
+	public function note_preview() {
+		$this->pending['preview'] = true;
 	}
 
 	/**
@@ -220,7 +234,7 @@ class Recorder {
 			$ability = (string) $tags['tool_name'];
 		}
 
-		$status = 'success';
+		$status = ! empty( $pending['preview'] ) ? 'preview' : 'success';
 		if ( ! isset( $tags['status'] ) || 'success' !== $tags['status'] ) {
 			if ( ! empty( $pending['limited'] ) ) {
 				$status = 'limited';
@@ -238,12 +252,33 @@ class Recorder {
 				'client_name' => (string) get_transient( $this->client_key() ),
 				'ability'     => $ability,
 				'status'      => $status,
-				'error_code'  => 'success' === $status || ! isset( $tags['error_code'] ) ? '' : (string) $tags['error_code'],
-				'message'     => 'success' === $status || ! isset( $tags['failure_reason'] ) ? '' : (string) $tags['failure_reason'],
+				'error_code'  => $this->detail( $status, $pending, 'error_code', $tags, 'error_code' ),
+				'message'     => $this->detail( $status, $pending, 'message', $tags, 'failure_reason' ),
 				'duration_ms' => (float) $duration_ms,
 				'input'       => isset( $pending['input'] ) ? $pending['input'] : null,
 			]
 		);
+	}
+
+	/**
+	 * Error detail for a row: the denial's own code and message when we have
+	 * them, else the adapter's.
+	 *
+	 * @param string $status   Row status.
+	 * @param array  $pending  Pending call state.
+	 * @param string $own      Pending key.
+	 * @param array  $tags     Adapter tags.
+	 * @param string $tag      Tag key.
+	 * @return string
+	 */
+	private function detail( $status, array $pending, $own, array $tags, $tag ) {
+		if ( in_array( $status, [ 'success', 'preview' ], true ) ) {
+			return '';
+		}
+		if ( 'denied' === $status && ! empty( $pending[ $own ] ) ) {
+			return (string) $pending[ $own ];
+		}
+		return isset( $tags[ $tag ] ) ? (string) $tags[ $tag ] : '';
 	}
 
 	/**
@@ -277,7 +312,8 @@ class Recorder {
 
 		$input  = $request->get_param( 'input' );
 		$input  = is_array( $input ) ? $input : [];
-		$status = 'success';
+		$data   = $response instanceof \WP_REST_Response ? $response->get_data() : null;
+		$status = is_array( $data ) && ! empty( $data['confirmation_required'] ) ? 'preview' : 'success';
 		$code   = '';
 		$text   = '';
 

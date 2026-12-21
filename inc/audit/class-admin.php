@@ -168,6 +168,13 @@ class Admin {
 							<p class="description"><?php esc_html_e( '0 turns it off. Calls over the limit are refused and logged as rate limited.', 'hlb-ability-registry-mcp' ); ?></p>
 						</td>
 					</tr>
+					<tr>
+						<th scope="row"><?php esc_html_e( 'Destructive abilities', 'hlb-ability-registry-mcp' ); ?></th>
+						<td>
+							<label><input type="checkbox" name="hlb_mcp_audit[confirm_destructive]" value="1" <?php checked( $settings['confirm_destructive'] ); ?>> <?php esc_html_e( 'Ask for confirmation before they run', 'hlb-ability-registry-mcp' ); ?></label>
+							<p class="description"><?php esc_html_e( 'The first call returns a preview and a one-time token; the agent repeats the call with the token to go ahead. Applies to this plugin\'s abilities over MCP and REST.', 'hlb-ability-registry-mcp' ); ?></p>
+						</td>
+					</tr>
 				</table>
 				<?php submit_button( __( 'Save settings', 'hlb-ability-registry-mcp' ) ); ?>
 			</form>

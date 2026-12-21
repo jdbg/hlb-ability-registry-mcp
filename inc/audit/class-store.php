@@ -101,6 +101,7 @@ class Store {
 	 *     @type bool $log_input      Store call input (may contain personal data).
 	 *     @type int  $retention_days Days to keep entries.
 	 *     @type int  $rate_limit     Tool calls per minute per connection, 0 = off.
+	 *     @type bool $confirm_destructive Hold destructive calls for a confirming repeat.
 	 * }
 	 */
 	public static function settings() {
@@ -112,6 +113,7 @@ class Store {
 			'log_input'      => ! empty( $stored['log_input'] ),
 			'retention_days' => isset( $stored['retention_days'] ) ? max( 1, (int) $stored['retention_days'] ) : 90,
 			'rate_limit'     => isset( $stored['rate_limit'] ) ? max( 0, (int) $stored['rate_limit'] ) : 0,
+			'confirm_destructive' => isset( $stored['confirm_destructive'] ) ? (bool) $stored['confirm_destructive'] : true,
 		];
 	}
 
@@ -129,6 +131,7 @@ class Store {
 				'log_input'      => ! empty( $raw['log_input'] ),
 				'retention_days' => min( 3650, max( 1, isset( $raw['retention_days'] ) ? (int) $raw['retention_days'] : 90 ) ),
 				'rate_limit'     => min( 10000, max( 0, isset( $raw['rate_limit'] ) ? (int) $raw['rate_limit'] : 0 ) ),
+				'confirm_destructive' => ! empty( $raw['confirm_destructive'] ),
 			]
 		);
 	}
@@ -186,7 +189,7 @@ class Store {
 		}
 
 		foreach ( $value as $key => $item ) {
-			if ( is_string( $key ) && preg_match( '/(^|[_-])(pass(word)?|secret|token|api[_-]?key|auth(orization)?)([_-]|$)/i', $key ) ) {
+			if ( is_string( $key ) && preg_match( '/(^|[_-])(pass(word)?|secret|token|api[_-]?key|auth(orization)?|confirm)([_-]|$)/i', $key ) ) {
 				$value[ $key ] = '[redacted]';
 			} else {
 				$value[ $key ] = self::redact( $item );
