@@ -14,6 +14,16 @@ updates:
     groups:
       npm-dev:
         dependency-type: development
+    # Held to the majors the shared ESLint/Stylelint configs accept as peers.
+    ignore:
+      - dependency-name: "eslint"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "@babel/eslint-parser"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "@wordpress/eslint-plugin"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "stylelint"
+        update-types: ["version-update:semver-major"]
   - package-ecosystem: composer
     directory: /
     schedule:

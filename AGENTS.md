@@ -160,6 +160,6 @@ bootstrap (`hlb-ability-registry-mcp.php`) is **not** namespaced; all namespaced
 
 ## Coding standard
 
-[`humanmade/coding-standards`](https://github.com/humanmade/coding-standards), enforced by `phpcs.xml.dist`: short array syntax
+Enforced by `phpcs.xml.dist`: short array syntax
 (`[]`), **no Yoda conditions**, tabs, full docblocks, `inc/` for namespaced code. Run
 `composer lint` before every commit and keep it at zero.

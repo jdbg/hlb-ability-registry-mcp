@@ -168,8 +168,7 @@ Alternatively, enable **Network mode** (Network Admin → HLB Ability Registry f
 
 ## Development
 
-Coding standard: [`humanmade/coding-standards`](https://github.com/humanmade/coding-standards),
-enforced by PHPCS. Composer is dev-only tooling.
+Coding standard: enforced by PHPCS via `phpcs.xml.dist`. Composer is dev-only tooling.
 
 ```bash
 composer install     # install PHPCS + the coding-standards ruleset

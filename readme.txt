@@ -63,7 +63,7 @@ Yes. Per-subsite settings are always intersected with the currently-available ab
 == Changelog ==
 
 = 1.7.2 =
-* Adopted the Human Made coding standards and the automated release workflow. No functional changes.
+* Adopted stricter coding standards and an automated release workflow. No functional changes.
 
 = 1.7.1 =
 * The MCP Adapter is now a required plugin (`Requires Plugins: mcp-adapter`). WordPress will not activate this plugin until the adapter is installed and active, and offers to install it from wordpress.org. Existing installs with the adapter active are unaffected.
