@@ -159,4 +159,121 @@ class Site {
 			'count' => count( $items ),
 		];
 	}
+
+	/**
+	 * Design tokens from theme.json: palette, gradients, fonts, sizes, layout
+	 * and the main element colours.
+	 *
+	 * @param array $input Ability input (unused).
+	 * @return array
+	 */
+	public static function site_style( array $input ) {
+		$settings = wp_get_global_settings();
+		$styles   = wp_get_global_styles();
+
+		return [
+			'name'          => get_bloginfo( 'name' ),
+			'tagline'       => get_bloginfo( 'description' ),
+			'block_theme'   => wp_is_block_theme(),
+			'palette'       => self::presets( $settings['color']['palette'] ?? [], 'color' ),
+			'gradients'     => self::presets( $settings['color']['gradients'] ?? [], 'gradient' ),
+			'font_families' => self::presets( $settings['typography']['fontFamilies'] ?? [], 'fontFamily' ),
+			'font_sizes'    => self::presets( $settings['typography']['fontSizes'] ?? [], 'size' ),
+			'layout'        => [
+				'content_size' => $settings['layout']['contentSize'] ?? null,
+				'wide_size'    => $settings['layout']['wideSize'] ?? null,
+			],
+			'colors'        => [
+				'text'       => $styles['color']['text'] ?? null,
+				'background' => $styles['color']['background'] ?? null,
+				'link'       => $styles['elements']['link']['color']['text'] ?? null,
+				'heading'    => $styles['elements']['heading']['color']['text'] ?? null,
+			],
+			'typography'    => [
+				'body'    => $styles['typography']['fontFamily'] ?? null,
+				'heading' => $styles['elements']['heading']['typography']['fontFamily'] ?? null,
+			],
+		];
+	}
+
+	/**
+	 * Flatten theme.json presets from the theme and user origins.
+	 *
+	 * @param array  $by_origin Presets keyed by origin.
+	 * @param string $value_key Preset value key.
+	 * @return array[] Each with slug, name, value.
+	 */
+	private static function presets( $by_origin, $value_key ) {
+		$out = [];
+		foreach ( [ 'theme', 'custom' ] as $origin ) {
+			foreach ( (array) ( $by_origin[ $origin ] ?? [] ) as $preset ) {
+				if ( ! is_array( $preset ) || empty( $preset['slug'] ) ) {
+					continue;
+				}
+				$out[ $preset['slug'] ] = [
+					'slug'  => (string) $preset['slug'],
+					'name'  => (string) ( $preset['name'] ?? $preset['slug'] ),
+					'value' => $preset[ $value_key ] ?? null,
+				];
+			}
+		}
+		return array_values( $out );
+	}
+
+	/**
+	 * Prompt: draft a post that fits this site's voice and style.
+	 *
+	 * @param array $input { topic, post_type? }.
+	 * @return array|WP_Error Prompt messages.
+	 */
+	public static function draft_prompt( array $input ) {
+		$topic     = isset( $input['topic'] ) ? sanitize_text_field( (string) $input['topic'] ) : '';
+		$post_type = isset( $input['post_type'] ) ? sanitize_key( (string) $input['post_type'] ) : 'post';
+		if ( '' === $topic ) {
+			return new WP_Error( 'hlb_mcp_invalid_input', __( 'A topic is required.', 'hlb-ability-registry-mcp' ), [ 'status' => 400 ] );
+		}
+		if ( ! post_type_exists( $post_type ) ) {
+			$post_type = 'post';
+		}
+
+		$examples = get_posts(
+			[
+				'post_type'        => $post_type,
+				'post_status'      => 'publish',
+				'posts_per_page'   => 3,
+				'suppress_filters' => false,
+			]
+		);
+
+		$lines   = [];
+		$tagline = get_bloginfo( 'description' );
+		$lines[] = sprintf( 'Write a new %1$s for "%2$s"%3$s about: %4$s', $post_type, get_bloginfo( 'name' ), '' !== $tagline ? ' (' . $tagline . ')' : '', $topic );
+		$lines[] = sprintf( 'Write in %s.', get_bloginfo( 'language' ) );
+
+		if ( $examples ) {
+			$lines[] = '';
+			$lines[] = 'Match the tone, length and structure of these recent posts:';
+			foreach ( $examples as $example ) {
+				$excerpt = wp_trim_words( wp_strip_all_tags( strip_shortcodes( $example->post_content ) ), 80 );
+				$lines[] = sprintf( '- "%1$s": %2$s', get_the_title( $example ), $excerpt );
+			}
+		}
+
+		$lines[] = '';
+		$lines[] = 'Read the site style resource (site://style) and use only its palette colours and font sizes in any block markup.';
+		$lines[] = 'Use core blocks. Save it as a draft with the create post tool (status "draft"), never publish, and return the draft link.';
+
+		return [
+			'description' => __( 'Draft content in this site\'s voice and style.', 'hlb-ability-registry-mcp' ),
+			'messages'    => [
+				[
+					'role'    => 'user',
+					'content' => [
+						'type' => 'text',
+						'text' => implode( "\n", $lines ),
+					],
+				],
+			],
+		];
+	}
 }

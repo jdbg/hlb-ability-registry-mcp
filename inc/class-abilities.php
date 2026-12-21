@@ -173,8 +173,7 @@ class Abilities {
 					 * @param string $id     Ability id.
 					 */
 					'public' => (bool) apply_filters( 'hlb_mcp_expose_on_default_server', false, $id ),
-					'type'   => 'tool',
-				],
+				] + ( isset( $def['mcp'] ) ? (array) $def['mcp'] : [] ) + [ 'type' => 'tool' ],
 				'annotations'  => isset( $def['annotations'] ) ? $def['annotations'] : [
 					'readonly'    => null,
 					'destructive' => null,

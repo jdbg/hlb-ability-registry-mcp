@@ -223,7 +223,7 @@ class Recorder {
 			return;
 		}
 
-		if ( 'tools/call' !== $method || ! Store::settings()['enabled'] ) {
+		if ( ! in_array( $method, [ 'tools/call', 'resources/read', 'prompts/get' ], true ) || ! Store::settings()['enabled'] ) {
 			return;
 		}
 
@@ -232,6 +232,10 @@ class Recorder {
 			$ability = (string) $tags['ability_name'];
 		} elseif ( ! empty( $tags['tool_name'] ) ) {
 			$ability = (string) $tags['tool_name'];
+		} elseif ( ! empty( $tags['resource_uri'] ) ) {
+			$ability = (string) $tags['resource_uri'];
+		} elseif ( ! empty( $tags['prompt_name'] ) ) {
+			$ability = (string) $tags['prompt_name'];
 		}
 
 		$status = ! empty( $pending['preview'] ) ? 'preview' : 'success';

@@ -829,6 +829,78 @@ class Registry {
 				],
 			],
 
+			'hlb/site-info-resource' => [
+				'label'       => __( 'Site info (resource)', 'hlb-ability-registry-mcp' ),
+				'description' => __( 'Site name, URL, language and timezone as an MCP resource clients can attach as context.', 'hlb-ability-registry-mcp' ),
+				'category'    => 'site',
+				'capability'  => 'read',
+				'default'     => false,
+				'annotations' => [
+					'readonly' => true,
+					'destructive' => false,
+					'idempotent' => true,
+					'open_world' => false,
+				],
+				'handler'     => [ Site::class, 'get_site_info' ],
+				'mcp'         => [
+					'type' => 'resource',
+					'uri' => 'site://info',
+					'mimeType' => 'application/json',
+				],
+			],
+
+			'hlb/site-style' => [
+				'label'       => __( 'Site style guide (resource)', 'hlb-ability-registry-mcp' ),
+				'description' => __( 'Colour palette, fonts, font sizes and layout widths from theme.json, as an MCP resource.', 'hlb-ability-registry-mcp' ),
+				'category'    => 'site',
+				'capability'  => 'edit_posts',
+				'default'     => false,
+				'annotations' => [
+					'readonly' => true,
+					'destructive' => false,
+					'idempotent' => true,
+					'open_world' => false,
+				],
+				'handler'     => [ Site::class, 'site_style' ],
+				'mcp'         => [
+					'type' => 'resource',
+					'uri' => 'site://style',
+					'mimeType' => 'application/json',
+				],
+			],
+
+			'hlb/draft-in-site-style' => [
+				'label'       => __( 'Draft in site style (prompt)', 'hlb-ability-registry-mcp' ),
+				'description' => __( 'MCP prompt that briefs the agent with the site\'s voice, recent posts and style, then asks for a draft.', 'hlb-ability-registry-mcp' ),
+				'category'    => 'content-write',
+				'capability'  => 'edit_posts',
+				'default'     => false,
+				'annotations' => [
+					'readonly' => true,
+					'destructive' => false,
+					'idempotent' => true,
+					'open_world' => false,
+				],
+				'handler'     => [ Site::class, 'draft_prompt' ],
+				'mcp'         => [
+					'type' => 'prompt',
+				],
+				'input_schema' => [
+					'type' => 'object',
+					'properties' => [
+						'topic' => [
+							'type' => 'string',
+							'description' => __( 'What the draft is about.', 'hlb-ability-registry-mcp' ),
+						],
+						'post_type' => [
+							'type' => 'string',
+							'description' => __( 'Post type, default post.', 'hlb-ability-registry-mcp' ),
+						],
+					],
+					'required' => [ 'topic' ],
+				],
+			],
+
 			'hlb/get-active-theme' => [
 				'label'       => __( 'Get active theme', 'hlb-ability-registry-mcp' ),
 				'description' => __( 'The active theme, its version, and whether it is a block theme.', 'hlb-ability-registry-mcp' ),
