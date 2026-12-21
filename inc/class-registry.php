@@ -83,6 +83,7 @@ class Registry {
 					'readonly' => true,
 					'destructive' => false,
 					'idempotent' => true,
+					'open_world' => false,
 				],
 				'handler'     => [ Content::class, 'get_post' ],
 				'input_schema' => [
@@ -105,6 +106,7 @@ class Registry {
 					'readonly' => true,
 					'destructive' => false,
 					'idempotent' => true,
+					'open_world' => false,
 				],
 				'handler'     => [ Content::class, 'list_posts' ],
 				'input_schema' => [
@@ -137,6 +139,7 @@ class Registry {
 					'readonly' => true,
 					'destructive' => false,
 					'idempotent' => true,
+					'open_world' => false,
 				],
 				'handler'     => [ Content::class, 'search_content' ],
 				'input_schema' => [
@@ -167,6 +170,7 @@ class Registry {
 					'readonly' => true,
 					'destructive' => false,
 					'idempotent' => true,
+					'open_world' => false,
 				],
 				'handler'     => [ Content::class, 'get_taxonomies' ],
 				'input_schema' => [
@@ -189,6 +193,7 @@ class Registry {
 					'readonly' => false,
 					'destructive' => false,
 					'idempotent' => false,
+					'open_world' => false,
 				],
 				'handler'     => [ Content::class, 'create_post' ],
 				'input_schema' => [
@@ -217,6 +222,7 @@ class Registry {
 					'readonly' => false,
 					'destructive' => false,
 					'idempotent' => false,
+					'open_world' => false,
 				],
 				'handler'     => [ Content::class, 'update_post' ],
 				'input_schema' => [
@@ -242,6 +248,7 @@ class Registry {
 					'readonly' => false,
 					'destructive' => false,
 					'idempotent' => true,
+					'open_world' => false,
 				],
 				'handler'     => [ Content::class, 'set_post_status' ],
 				'input_schema' => [
@@ -264,6 +271,7 @@ class Registry {
 					'readonly' => false,
 					'destructive' => true,
 					'idempotent' => false,
+					'open_world' => false,
 				],
 				'handler'     => [ Content::class, 'delete_post' ],
 				'input_schema' => [
@@ -289,6 +297,7 @@ class Registry {
 					'readonly' => false,
 					'destructive' => false,
 					'idempotent' => true,
+					'open_world' => false,
 				],
 				'handler'     => [ Content::class, 'assign_terms' ],
 				'input_schema' => [
@@ -317,6 +326,7 @@ class Registry {
 					'readonly' => false,
 					'destructive' => false,
 					'idempotent' => false,
+					'open_world' => false,
 				],
 				'handler'     => [ Content::class, 'create_term' ],
 				'input_schema' => [
@@ -344,6 +354,7 @@ class Registry {
 					'readonly' => true,
 					'destructive' => false,
 					'idempotent' => true,
+					'open_world' => false,
 				],
 				'handler'     => [ Media::class, 'list_media' ],
 				'input_schema' => [
@@ -373,6 +384,7 @@ class Registry {
 					'readonly' => false,
 					'destructive' => false,
 					'idempotent' => false,
+					'open_world' => true,
 				],
 				'handler'     => [ Media::class, 'upload_media' ],
 				'input_schema' => [
@@ -402,6 +414,7 @@ class Registry {
 					'readonly' => true,
 					'destructive' => false,
 					'idempotent' => true,
+					'open_world' => false,
 				],
 				'handler'     => [ Comments::class, 'list_comments' ],
 				'input_schema' => [
@@ -435,6 +448,7 @@ class Registry {
 					'readonly' => false,
 					'destructive' => true,
 					'idempotent' => true,
+					'open_world' => false,
 				],
 				'handler'     => [ Comments::class, 'moderate_comment' ],
 				'input_schema' => [
@@ -459,6 +473,7 @@ class Registry {
 					'readonly' => true,
 					'destructive' => false,
 					'idempotent' => true,
+					'open_world' => false,
 				],
 				'handler'     => [ Users::class, 'get_current_user' ],
 				'input_schema' => [
@@ -477,6 +492,7 @@ class Registry {
 					'readonly' => true,
 					'destructive' => false,
 					'idempotent' => true,
+					'open_world' => false,
 				],
 				'handler'     => [ Users::class, 'list_users' ],
 				'input_schema' => [
@@ -510,6 +526,7 @@ class Registry {
 					'readonly' => true,
 					'destructive' => false,
 					'idempotent' => true,
+					'open_world' => false,
 				],
 				'handler'     => [ Templates::class, 'list_templates' ],
 				'input_schema' => [
@@ -535,6 +552,7 @@ class Registry {
 					'readonly' => true,
 					'destructive' => false,
 					'idempotent' => true,
+					'open_world' => false,
 				],
 				'handler'     => [ Templates::class, 'get_template' ],
 				'input_schema' => [
@@ -561,6 +579,7 @@ class Registry {
 					'readonly' => false,
 					'destructive' => false,
 					'idempotent' => false,
+					'open_world' => false,
 				],
 				'handler'     => [ Templates::class, 'create_template' ],
 				'input_schema' => [
@@ -591,6 +610,7 @@ class Registry {
 					'readonly' => false,
 					'destructive' => false,
 					'idempotent' => false,
+					'open_world' => false,
 				],
 				'handler'     => [ Templates::class, 'update_template' ],
 				'input_schema' => [
@@ -620,6 +640,7 @@ class Registry {
 					'readonly' => false,
 					'destructive' => true,
 					'idempotent' => false,
+					'open_world' => false,
 				],
 				'handler'     => [ Templates::class, 'delete_template' ],
 				'input_schema' => [
@@ -645,6 +666,7 @@ class Registry {
 					'readonly' => true,
 					'destructive' => false,
 					'idempotent' => true,
+					'open_world' => false,
 				],
 				'handler'     => [ Patterns::class, 'list_patterns' ],
 				'input_schema' => [
@@ -675,6 +697,7 @@ class Registry {
 					'readonly' => true,
 					'destructive' => false,
 					'idempotent' => true,
+					'open_world' => false,
 				],
 				'handler'     => [ Patterns::class, 'get_pattern' ],
 				'input_schema' => [
@@ -694,6 +717,7 @@ class Registry {
 					'readonly' => false,
 					'destructive' => false,
 					'idempotent' => false,
+					'open_world' => false,
 				],
 				'handler'     => [ Patterns::class, 'create_pattern' ],
 				'input_schema' => [
@@ -721,6 +745,7 @@ class Registry {
 					'readonly' => false,
 					'destructive' => false,
 					'idempotent' => false,
+					'open_world' => false,
 				],
 				'handler'     => [ Patterns::class, 'update_pattern' ],
 				'input_schema' => [
@@ -746,6 +771,7 @@ class Registry {
 					'readonly' => false,
 					'destructive' => true,
 					'idempotent' => false,
+					'open_world' => false,
 				],
 				'handler'     => [ Patterns::class, 'delete_pattern' ],
 				'input_schema' => [
@@ -771,6 +797,7 @@ class Registry {
 					'readonly' => true,
 					'destructive' => false,
 					'idempotent' => true,
+					'open_world' => false,
 				],
 				'handler'     => [ Patterns::class, 'list_registered_patterns' ],
 				'input_schema' => [
@@ -793,6 +820,7 @@ class Registry {
 					'readonly' => true,
 					'destructive' => false,
 					'idempotent' => true,
+					'open_world' => false,
 				],
 				'handler'     => [ Site::class, 'get_site_info' ],
 				'input_schema' => [
@@ -811,6 +839,7 @@ class Registry {
 					'readonly' => true,
 					'destructive' => false,
 					'idempotent' => true,
+					'open_world' => false,
 				],
 				'handler'     => [ Site::class, 'get_active_theme' ],
 				'input_schema' => [
@@ -829,6 +858,7 @@ class Registry {
 					'readonly' => true,
 					'destructive' => false,
 					'idempotent' => true,
+					'open_world' => false,
 				],
 				'handler'     => [ Site::class, 'list_active_plugins' ],
 				'input_schema' => [
@@ -848,6 +878,7 @@ class Registry {
 					'readonly' => true,
 					'destructive' => false,
 					'idempotent' => true,
+					'open_world' => false,
 				],
 				'handler'     => [ Site::class, 'list_sites' ],
 				'input_schema' => [
@@ -869,6 +900,7 @@ class Registry {
 					'readonly' => true,
 					'destructive' => false,
 					'idempotent' => true,
+					'open_world' => false,
 				],
 				'handler'     => [ WooCommerce::class, 'list_products' ],
 				'input_schema' => [
@@ -904,6 +936,7 @@ class Registry {
 					'readonly' => true,
 					'destructive' => false,
 					'idempotent' => true,
+					'open_world' => false,
 				],
 				'handler'     => [ WooCommerce::class, 'get_order' ],
 				'input_schema' => [
@@ -926,6 +959,7 @@ class Registry {
 					'readonly' => true,
 					'destructive' => false,
 					'idempotent' => true,
+					'open_world' => false,
 				],
 				'handler'     => [ SEOPress::class, 'get_meta' ],
 				'input_schema' => [
@@ -946,6 +980,7 @@ class Registry {
 					'readonly' => false,
 					'destructive' => false,
 					'idempotent' => true,
+					'open_world' => false,
 				],
 				'handler'     => [ SEOPress::class, 'update_meta' ],
 				'input_schema' => [
@@ -991,6 +1026,7 @@ class Registry {
 					'readonly' => true,
 					'destructive' => false,
 					'idempotent' => true,
+					'open_world' => false,
 				],
 				'handler'     => [ GravityForms::class, 'list_forms' ],
 				'input_schema' => [
@@ -1015,6 +1051,7 @@ class Registry {
 					'readonly' => true,
 					'destructive' => false,
 					'idempotent' => true,
+					'open_world' => false,
 				],
 				'handler'     => [ GravityForms::class, 'get_form' ],
 				'input_schema' => [
@@ -1035,6 +1072,7 @@ class Registry {
 					'readonly' => true,
 					'destructive' => false,
 					'idempotent' => true,
+					'open_world' => false,
 				],
 				'handler'     => [ GravityForms::class, 'list_entries' ],
 				'input_schema' => [
@@ -1072,6 +1110,7 @@ class Registry {
 					'readonly' => true,
 					'destructive' => false,
 					'idempotent' => true,
+					'open_world' => false,
 				],
 				'handler'     => [ GravityForms::class, 'get_entry' ],
 				'input_schema' => [
@@ -1092,6 +1131,7 @@ class Registry {
 					'readonly' => false,
 					'destructive' => false,
 					'idempotent' => true,
+					'open_world' => false,
 				],
 				'handler'     => [ GravityForms::class, 'update_entry_status' ],
 				'input_schema' => [
@@ -1117,6 +1157,7 @@ class Registry {
 					'readonly' => false,
 					'destructive' => false,
 					'idempotent' => false,
+					'open_world' => false,
 				],
 				'handler'     => [ GravityForms::class, 'add_entry_note' ],
 				'input_schema' => [
@@ -1140,6 +1181,7 @@ class Registry {
 					'readonly' => false,
 					'destructive' => true,
 					'idempotent' => true,
+					'open_world' => false,
 				],
 				'handler'     => [ GravityForms::class, 'delete_entry' ],
 				'input_schema' => [

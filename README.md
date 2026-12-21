@@ -81,6 +81,8 @@ or contains personal data).
 | Media | `hlb/list-media` ✅ · `hlb/upload-media` ⬜ | |
 | Comments | `hlb/list-comments` ✅ · `hlb/moderate-comment` ⬜ | |
 | Users | `hlb/get-current-user` ✅ · `hlb/list-users` ⬜ | |
+| Templates *(block theme only)* | `hlb/list-templates`, `hlb/get-template` ✅ · `hlb/create-template`, `hlb/update-template`, `hlb/delete-template` ⬜ | |
+| Patterns | `hlb/list-patterns`, `hlb/get-pattern`, `hlb/list-registered-patterns` ✅ · `hlb/create-pattern`, `hlb/update-pattern`, `hlb/delete-pattern` ⬜ | |
 | Site & diagnostics | `hlb/get-site-info`, `hlb/get-active-theme`, `hlb/list-active-plugins` | ✅ |
 | Network *(network mode only)* | `hlb/list-sites` | ✅ |
 | WooCommerce *(when active)* | `hlb/wc-list-products` ✅ · `hlb/wc-get-order` ⬜ | |

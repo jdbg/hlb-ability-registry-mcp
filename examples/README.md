@@ -12,6 +12,7 @@ WordPress **Application Password** over HTTP Basic auth.
 | [`multisite-subsite.mcp.json`](multisite-subsite.mcp.json) | Multisite, connecting **one specific subsite** by its own endpoint. |
 | [`multisite-network-mode.mcp.json`](multisite-network-mode.mcp.json) | Multisite with **Network mode** on — one main-site endpoint reaches every subsite via a `site` argument. |
 | [`multiple-servers.mcp.json`](multiple-servers.mcp.json) | Several sites/subsites at once, each with its own token env var. |
+| [`stdio.mcp.json`](stdio.mcp.json) | A local site you can reach with WP-CLI. No HTTP or credentials needed, see [Local (STDIO)](#local-stdio). |
 
 Copy one, then fill in three site-specific values:
 
@@ -80,3 +81,16 @@ since capabilities are checked on the target subsite.
 - Use **HTTPS** — Basic auth sends credentials on every request.
 - Add more entries under `mcpServers` (e.g. `hlb-staging`) to connect several sites, each with
   its own URL and token.
+
+## Local (STDIO)
+
+For a site on your own machine, the client can start the server through WP-CLI instead of
+calling the REST endpoint:
+
+```bash
+wp --path=/path/to/wordpress --user=admin mcp-adapter serve --server=hlb_mysite_com
+```
+
+`--user` sets whose capabilities apply, so pick a user with only the access the agent needs.
+For a Docker setup, wrap the same command in `docker exec -i <container> wp ...`.
+
