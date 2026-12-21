@@ -164,6 +164,15 @@ The handler receives the request's `input` array and returns either a value (arr
 `WP_Error`. Once registered, the ability shows up in the settings UI like any built-in one and is
 gated by the same enabled-set resolver — nothing else to wire up.
 
+## Abilities from core and other plugins
+
+The settings screen has an **Other plugins & core** tab listing every ability registered on the
+site by WordPress core (for example `core/content-query` and `core/settings-get` on WP 7.2) or by
+other plugins. Tick one to add it to this plugin's MCP server. They are off by default and keep
+their own permission checks; the audit log, connection limits, scopes and the rate limit apply to
+them on this server. In network mode they act on the main site only, because they don't take the
+`site` argument.
+
 ## Connections
 
 **Settings → MCP Connections** lists every Application Password on the site and, with an OAuth

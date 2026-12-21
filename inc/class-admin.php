@@ -328,6 +328,15 @@ class Admin {
 			}
 		}
 
+		$external = $this->registry->external();
+		if ( $external ) {
+			$groups['external'] = [
+				'label'     => __( 'Other plugins & core', 'hlb-ability-registry-mcp' ),
+				'abilities' => $external,
+				'note'      => __( 'Abilities registered by WordPress core and other plugins. They run with their own permission checks, and the audit log, connection limits and scopes apply to them on this server. In network mode they act on the main site only.', 'hlb-ability-registry-mcp' ),
+			];
+		}
+
 		if ( empty( $groups ) ) {
 			return;
 		}
@@ -370,6 +379,9 @@ class Admin {
 			<?php foreach ( $groups as $cat_id => $group ) : ?>
 				<?php $slug = sanitize_html_class( $cat_id ); ?>
 				<div id="hlb-panel-<?php echo esc_attr( $slug ); ?>" role="tabpanel" aria-labelledby="hlb-tab-<?php echo esc_attr( $slug ); ?>" tabindex="0" class="hlb-mcp-panel">
+					<?php if ( ! empty( $group['note'] ) ) : ?>
+						<p class="description"><?php echo esc_html( $group['note'] ); ?></p>
+					<?php endif; ?>
 					<table class="form-table hlb-mcp-table" role="presentation">
 						<tbody>
 						<?php foreach ( $group['abilities'] as $id => $def ) : ?>

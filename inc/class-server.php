@@ -59,7 +59,15 @@ class Server {
 			return;
 		}
 
-		$tools = $this->settings->enabled_ids();
+		// Abilities from core or other plugins only count when they exist now.
+		$tools = array_values(
+			array_filter(
+				$this->settings->enabled_ids(),
+				function ( $id ) {
+					return ! $this->settings->is_external_id( $id ) || wp_has_ability( $id );
+				}
+			)
+		);
 		if ( empty( $tools ) ) {
 			return; // Nothing enabled — do not register an empty server.
 		}
