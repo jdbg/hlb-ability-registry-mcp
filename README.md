@@ -96,14 +96,15 @@ or contains personal data).
 
 | Category | Ability | Default |
 | --- | --- | --- |
-| Content — read | `hlb/get-post`, `hlb/list-posts`, `hlb/search-content`, `hlb/get-taxonomies` | ✅ |
-| Content — write | `hlb/create-post`, `hlb/update-post`, `hlb/set-post-status`, `hlb/delete-post`, `hlb/assign-terms`, `hlb/create-term` | ⬜ |
-| Media | `hlb/list-media` ✅ · `hlb/upload-media` ⬜ | |
+| Content — read | `hlb/get-post`, `hlb/list-posts`, `hlb/search-content`, `hlb/get-taxonomies` ✅ · `hlb/list-revisions`, `hlb/get-post-blocks` ⬜ | |
+| Content — write | `hlb/create-post`, `hlb/update-post`, `hlb/set-post-status`, `hlb/delete-post`, `hlb/assign-terms`, `hlb/create-term`, `hlb/restore-revision`, `hlb/update-block`, `hlb/draft-in-site-style` (prompt) | ⬜ |
+| Media | `hlb/list-media` ✅ · `hlb/upload-media`, `hlb/update-media` ⬜ | |
 | Comments | `hlb/list-comments` ✅ · `hlb/moderate-comment` ⬜ | |
 | Users | `hlb/get-current-user` ✅ · `hlb/list-users` ⬜ | |
+| Menus | `hlb/list-menus`, `hlb/add-menu-item` (classic menus) | ⬜ |
 | Templates *(block theme only)* | `hlb/list-templates`, `hlb/get-template` ✅ · `hlb/create-template`, `hlb/update-template`, `hlb/delete-template` ⬜ | |
 | Patterns | `hlb/list-patterns`, `hlb/get-pattern`, `hlb/list-registered-patterns` ✅ · `hlb/create-pattern`, `hlb/update-pattern`, `hlb/delete-pattern` ⬜ | |
-| Site & diagnostics | `hlb/get-site-info`, `hlb/get-active-theme`, `hlb/list-active-plugins` | ✅ |
+| Site & diagnostics | `hlb/get-site-info`, `hlb/get-active-theme`, `hlb/list-active-plugins` ✅ · `hlb/site-info-resource`, `hlb/site-style` (resources) ⬜ | |
 | Network *(network mode only)* | `hlb/list-sites` | ✅ |
 | WooCommerce *(when active)* | `hlb/wc-list-products` ✅ · `hlb/wc-get-order` ⬜ | |
 | SEOPress *(when active)* | `hlb/seopress-get-meta` ✅ · `hlb/seopress-update-meta` ⬜ | |
@@ -164,6 +165,15 @@ The handler receives the request's `input` array and returns either a value (arr
 `WP_Error`. Once registered, the ability shows up in the settings UI like any built-in one and is
 gated by the same enabled-set resolver — nothing else to wire up.
 
+## Editing a single block
+
+`hlb/get-post-blocks` returns a post as a block tree where each block has a path: `2` is the third
+top-level block, `2.0` its first inner block. `hlb/update-block` then replaces, inserts before or
+after, or removes the block at a path with new block markup, so an agent can fix one paragraph
+without resending the whole post. Pass `expected_name` (for example `core/paragraph`) and the edit
+is refused if the post changed underneath it. Every edit is a normal post update, so it lands in
+the revision history and `hlb/restore-revision` can undo it.
+
 ## Resources and prompts
 
 Besides tools, the server can offer MCP resources and prompts. All three are off by default:
@@ -189,8 +199,8 @@ them on this server. In network mode they act on the main site only, because the
 
 ## Confirming destructive abilities
 
-Destructive abilities (delete post, template or pattern, delete a Gravity Forms entry, and moderate
-comment when the action is spam or trash) don't run on the first call. The call returns
+Destructive abilities (delete post, template or pattern, delete a Gravity Forms entry, moderate
+comment when the action is spam or trash, and set post status to trash) don't run on the first call. The call returns
 `confirmation_required`, a message describing what would happen, and a one-time `confirm` token
 valid for five minutes. The agent checks with the user and repeats the call with the same
 arguments plus `confirm`. The token is tied to the user, the connection, the ability and the exact

@@ -232,7 +232,7 @@ class Site {
 		if ( '' === $topic ) {
 			return new WP_Error( 'hlb_mcp_invalid_input', __( 'A topic is required.', 'hlb-ability-registry-mcp' ), [ 'status' => 400 ] );
 		}
-		if ( ! post_type_exists( $post_type ) ) {
+		if ( ! \HLB\MCP\Access::post_type_allowed( $post_type ) ) {
 			$post_type = 'post';
 		}
 

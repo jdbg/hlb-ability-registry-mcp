@@ -197,7 +197,7 @@ class Abilities {
 			$args['output_schema'] = $this->normalize_schema( $def['output_schema'] );
 		}
 
-		if ( ! empty( $def['annotations']['destructive'] ) ) {
+		if ( Confirmation::may_require( $id, $def ) ) {
 			$schema                                       = isset( $args['input_schema'] ) && is_array( $args['input_schema'] ) ? $args['input_schema'] : [ 'type' => 'object' ];
 			$schema['properties']                         = isset( $schema['properties'] ) ? (array) $schema['properties'] : [];
 			$schema['properties'][ Confirmation::FIELD ] = Confirmation::schema_property();

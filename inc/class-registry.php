@@ -10,11 +10,14 @@
 
 namespace HLB\MCP;
 
+use HLB\MCP\Handlers\Blocks;
 use HLB\MCP\Handlers\Comments;
 use HLB\MCP\Handlers\Content;
 use HLB\MCP\Handlers\GravityForms;
 use HLB\MCP\Handlers\Media;
+use HLB\MCP\Handlers\Menus;
 use HLB\MCP\Handlers\Patterns;
+use HLB\MCP\Handlers\Revisions;
 use HLB\MCP\Handlers\SEOPress;
 use HLB\MCP\Handlers\Site;
 use HLB\MCP\Handlers\Templates;
@@ -183,6 +186,55 @@ class Registry {
 
 			/* ---------------------------------------------------------- Content: write */
 
+			'hlb/list-revisions' => [
+				'label'       => __( 'List revisions', 'hlb-ability-registry-mcp' ),
+				'description' => __( 'Revisions of a post, newest first, with author, date and word count.', 'hlb-ability-registry-mcp' ),
+				'category'    => 'content-read',
+				'capability'  => 'edit_posts',
+				'default'     => false,
+				'annotations' => [
+					'readonly' => true,
+					'destructive' => false,
+					'idempotent' => true,
+					'open_world' => false,
+				],
+				'handler'     => [ Revisions::class, 'list_revisions' ],
+				'input_schema' => [
+					'type'       => 'object',
+					'required'   => [ 'id' ],
+					'properties' => [
+						'id' => $integer,
+						'limit' => $integer + [
+							'default' => 10,
+							'minimum' => 1,
+							'maximum' => 50,
+						],
+					],
+				],
+			],
+
+			'hlb/get-post-blocks' => [
+				'label'       => __( 'Get post blocks', 'hlb-ability-registry-mcp' ),
+				'description' => __( 'A post as a tree of blocks with paths, names, attributes and text, for targeted edits.', 'hlb-ability-registry-mcp' ),
+				'category'    => 'content-read',
+				'capability'  => 'edit_posts',
+				'default'     => false,
+				'annotations' => [
+					'readonly' => true,
+					'destructive' => false,
+					'idempotent' => true,
+					'open_world' => false,
+				],
+				'handler'     => [ Blocks::class, 'get_post_blocks' ],
+				'input_schema' => [
+					'type'       => 'object',
+					'required'   => [ 'id' ],
+					'properties' => [
+						'id' => $integer,
+					],
+				],
+			],
+
 			'hlb/create-post' => [
 				'label'       => __( 'Create post', 'hlb-ability-registry-mcp' ),
 				'description' => __( 'Create a new post or page (draft by default).', 'hlb-ability-registry-mcp' ),
@@ -234,6 +286,57 @@ class Registry {
 						'content' => $string,
 						'excerpt' => $string,
 						'status'  => $string + [ 'enum' => [ 'draft', 'pending', 'publish', 'private' ] ],
+					],
+				],
+			],
+
+			'hlb/restore-revision' => [
+				'label'       => __( 'Restore revision', 'hlb-ability-registry-mcp' ),
+				'description' => __( 'Restore a post to an earlier revision. The current version stays in the history.', 'hlb-ability-registry-mcp' ),
+				'category'    => 'content-write',
+				'capability'  => 'edit_posts',
+				'default'     => false,
+				'annotations' => [
+					'readonly' => false,
+					'destructive' => false,
+					'idempotent' => true,
+					'open_world' => false,
+				],
+				'handler'     => [ Revisions::class, 'restore_revision' ],
+				'input_schema' => [
+					'type'       => 'object',
+					'required'   => [ 'revision_id' ],
+					'properties' => [
+						'revision_id' => $integer,
+					],
+				],
+			],
+
+			'hlb/update-block' => [
+				'label'       => __( 'Update block', 'hlb-ability-registry-mcp' ),
+				'description' => __( 'Replace, insert before or after, or remove one block by path, without resending the whole post.', 'hlb-ability-registry-mcp' ),
+				'category'    => 'content-write',
+				'capability'  => 'edit_posts',
+				'default'     => false,
+				'annotations' => [
+					'readonly' => false,
+					'destructive' => false,
+					'idempotent' => false,
+					'open_world' => false,
+				],
+				'handler'     => [ Blocks::class, 'update_block' ],
+				'input_schema' => [
+					'type'       => 'object',
+					'required'   => [ 'id', 'path' ],
+					'properties' => [
+						'id' => $integer,
+						'path' => $string + [ 'description' => __( 'Block path from get post blocks, e.g. 2 or 2.0.', 'hlb-ability-registry-mcp' ) ],
+						'operation' => $string + [
+							'enum' => [ 'replace', 'insert_before', 'insert_after', 'remove' ],
+							'default' => 'replace',
+						],
+						'markup' => $string + [ 'description' => __( 'Serialized block markup. Not needed for remove.', 'hlb-ability-registry-mcp' ) ],
+						'expected_name' => $string + [ 'description' => __( 'Block name you expect at the path, e.g. core/paragraph. The edit is refused if it differs.', 'hlb-ability-registry-mcp' ) ],
 					],
 				],
 			],
@@ -370,6 +473,32 @@ class Registry {
 							'default' => 1,
 							'minimum' => 1,
 						],
+					],
+				],
+			],
+
+			'hlb/update-media' => [
+				'label'       => __( 'Update media details', 'hlb-ability-registry-mcp' ),
+				'description' => __( 'Set alt text, caption, title or description on a media item.', 'hlb-ability-registry-mcp' ),
+				'category'    => 'media',
+				'capability'  => 'upload_files',
+				'default'     => false,
+				'annotations' => [
+					'readonly' => false,
+					'destructive' => false,
+					'idempotent' => true,
+					'open_world' => false,
+				],
+				'handler'     => [ Media::class, 'update_media' ],
+				'input_schema' => [
+					'type'       => 'object',
+					'required'   => [ 'id' ],
+					'properties' => [
+						'id' => $integer,
+						'alt' => $string,
+						'caption' => $string,
+						'title' => $string,
+						'description' => $string,
 					],
 				],
 			],
@@ -514,6 +643,51 @@ class Registry {
 			],
 
 			/* ------------------------------------------------------------ Site Editor */
+
+			'hlb/list-menus' => [
+				'label'       => __( 'List menus', 'hlb-ability-registry-mcp' ),
+				'description' => __( 'Classic menus with locations and items, and block theme navigation menus with their links.', 'hlb-ability-registry-mcp' ),
+				'category'    => 'site-editor',
+				'capability'  => 'edit_theme_options',
+				'default'     => false,
+				'annotations' => [
+					'readonly' => true,
+					'destructive' => false,
+					'idempotent' => true,
+					'open_world' => false,
+				],
+				'handler'     => [ Menus::class, 'list_menus' ],
+				'input_schema' => [
+					'type'       => 'object',
+					'properties' => [],
+				],
+			],
+
+			'hlb/add-menu-item' => [
+				'label'       => __( 'Add menu item', 'hlb-ability-registry-mcp' ),
+				'description' => __( 'Add a link or a published post to a classic menu.', 'hlb-ability-registry-mcp' ),
+				'category'    => 'site-editor',
+				'capability'  => 'edit_theme_options',
+				'default'     => false,
+				'annotations' => [
+					'readonly' => false,
+					'destructive' => false,
+					'idempotent' => false,
+					'open_world' => false,
+				],
+				'handler'     => [ Menus::class, 'add_menu_item' ],
+				'input_schema' => [
+					'type'       => 'object',
+					'required'   => [ 'menu_id' ],
+					'properties' => [
+						'menu_id' => $integer,
+						'title' => $string,
+						'url' => $string,
+						'post_id' => $integer,
+						'parent' => $integer + [ 'description' => __( 'Parent menu item ID for a submenu.', 'hlb-ability-registry-mcp' ) ],
+					],
+				],
+			],
 
 			'hlb/list-templates' => [
 				'label'       => __( 'List templates', 'hlb-ability-registry-mcp' ),
