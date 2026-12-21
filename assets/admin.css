@@ -124,3 +124,30 @@
 	margin-left: 0.5em;
 	opacity: 0.6;
 }
+
+.hlb-mcp-connect {
+	max-width: 960px;
+}
+
+.hlb-mcp-checks .dashicons-yes-alt {
+	color: #3a7d44;
+}
+
+.hlb-mcp-checks .dashicons-warning {
+	color: #996800;
+}
+
+.hlb-mcp-snippet {
+	background: #f6f7f7;
+	overflow-x: auto;
+	padding: 8px 12px;
+	white-space: pre-wrap;
+	word-break: break-all;
+}
+
+.hlb-mcp-input {
+	max-height: 200px;
+	overflow: auto;
+	white-space: pre-wrap;
+	word-break: break-all;
+}
