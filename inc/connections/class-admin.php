@@ -213,11 +213,119 @@ class Admin {
 	}
 
 	/**
-	 * Text above the list. Extended by the connect guide.
+	 * Connect guide: status checks and per-client setup.
 	 *
 	 * @return void
 	 */
 	protected function render_intro() {
+		$endpoint = $this->settings->endpoint_url();
+		$server   = $this->settings->server_slug();
+		$provider = $this->oauth->provider();
+		$pretty   = '' !== (string) get_option( 'permalink_structure' );
+		$secure   = is_ssl() || 'local' === wp_get_environment_type();
+		$checks   = [
+			[
+				class_exists( '\WP\MCP\Core\McpAdapter' ),
+				__( 'MCP Adapter is active.', 'hlb-ability-registry-mcp' ),
+				__( 'MCP Adapter is not active, so the endpoint is not live.', 'hlb-ability-registry-mcp' ),
+			],
+			[
+				count( $this->settings->enabled_ids() ) > 0,
+				/* translators: %d: number of abilities. */
+				sprintf( _n( '%d ability is enabled.', '%d abilities are enabled.', count( $this->settings->enabled_ids() ), 'hlb-ability-registry-mcp' ), count( $this->settings->enabled_ids() ) ),
+				__( 'No abilities are enabled, so the endpoint has no tools.', 'hlb-ability-registry-mcp' ),
+			],
+			[
+				$secure,
+				is_ssl() ? __( 'The site uses HTTPS.', 'hlb-ability-registry-mcp' ) : __( 'Local environment, so HTTPS is not required.', 'hlb-ability-registry-mcp' ),
+				__( 'The site is not on HTTPS. Application Passwords and OAuth need it outside local environments.', 'hlb-ability-registry-mcp' ),
+			],
+			[
+				null !== $provider,
+				/* translators: %s: OAuth server plugin name. */
+				$provider ? sprintf( __( 'OAuth sign-in is available through %s.', 'hlb-ability-registry-mcp' ), $provider->label() ) : '',
+				__( 'No OAuth server plugin detected. Clients connect with Application Passwords; install an OAuth server plugin for clients that sign in with OAuth.', 'hlb-ability-registry-mcp' ),
+			],
+		];
+		if ( $provider && ! $pretty ) {
+			$checks[] = [ false, '', __( 'OAuth needs pretty permalinks (Settings → Permalinks), so the endpoint has its own path.', 'hlb-ability-registry-mcp' ) ];
+		}
+		$basic = 'printf \'%s\' \'USERNAME:APPLICATION PASSWORD\' | base64';
+		?>
+		<div class="card hlb-mcp-card hlb-mcp-connect">
+			<h2 class="hlb-mcp-card__title"><?php esc_html_e( 'Connect a client', 'hlb-ability-registry-mcp' ); ?></h2>
+			<p>
+				<?php esc_html_e( 'Endpoint:', 'hlb-ability-registry-mcp' ); ?>
+				<code><?php echo esc_html( $endpoint ); ?></code>
+			</p>
+			<ul class="hlb-mcp-checks">
+				<?php foreach ( $checks as $check ) : ?>
+					<li>
+						<span class="dashicons <?php echo esc_attr( $check[0] ? 'dashicons-yes-alt' : 'dashicons-warning' ); ?>" aria-hidden="true"></span>
+						<?php echo esc_html( $check[0] ? $check[1] : $check[2] ); ?>
+					</li>
+				<?php endforeach; ?>
+				<?php if ( $provider && $pretty ) : ?>
+					<li>
+						<span class="dashicons dashicons-admin-links" aria-hidden="true"></span>
+						<a href="<?php echo esc_url( $this->oauth->metadata_url() ); ?>" target="_blank" rel="noopener"><?php esc_html_e( 'OAuth metadata for this endpoint', 'hlb-ability-registry-mcp' ); ?></a>
+					</li>
+				<?php endif; ?>
+			</ul>
+
+			<details>
+				<summary><strong><?php esc_html_e( 'Claude (claude.ai and Claude Desktop)', 'hlb-ability-registry-mcp' ); ?></strong></summary>
+				<p><?php esc_html_e( 'Add a custom connector in Claude\'s settings and paste the endpoint URL. With OAuth sign-in available, Claude sends you to this site to log in and approve access. Without it, use a client that can send an Authorization header, such as Claude Code.', 'hlb-ability-registry-mcp' ); ?></p>
+			</details>
+
+			<details>
+				<summary><strong><?php esc_html_e( 'Claude Code', 'hlb-ability-registry-mcp' ); ?></strong></summary>
+				<p><?php esc_html_e( 'With an Application Password (encode it first, see below):', 'hlb-ability-registry-mcp' ); ?></p>
+				<pre class="hlb-mcp-snippet"><?php echo esc_html( 'claude mcp add --transport http ' . $server . ' ' . $endpoint . ' --header "Authorization: Basic BASE64_VALUE"' ); ?></pre>
+				<?php if ( $provider ) : ?>
+					<p><?php esc_html_e( 'With OAuth, leave out the header and run /mcp in Claude Code to sign in.', 'hlb-ability-registry-mcp' ); ?></p>
+				<?php endif; ?>
+			</details>
+
+			<details>
+				<summary><strong><?php esc_html_e( 'Clients that only sign in with OAuth', 'hlb-ability-registry-mcp' ); ?></strong></summary>
+				<p><?php esc_html_e( 'Some clients, such as ChatGPT connectors, only support OAuth. They need an OAuth server plugin on this site; then add the endpoint URL as the connector URL.', 'hlb-ability-registry-mcp' ); ?></p>
+			</details>
+
+			<details>
+				<summary><strong><?php esc_html_e( 'Other MCP clients', 'hlb-ability-registry-mcp' ); ?></strong></summary>
+				<pre class="hlb-mcp-snippet">
+				<?php
+				echo esc_html( (string) wp_json_encode( [
+					'mcpServers' => [
+						$server => [
+							'type' => 'http',
+							'url' => $endpoint,
+							'headers' => [ 'Authorization' => 'Basic BASE64_VALUE' ],
+						],
+					],
+				], JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES ) );
+				?>
+												</pre>
+			</details>
+
+			<details>
+				<summary><strong><?php esc_html_e( 'Local site (WP-CLI)', 'hlb-ability-registry-mcp' ); ?></strong></summary>
+				<pre class="hlb-mcp-snippet"><?php echo esc_html( 'wp --path=' . untrailingslashit( ABSPATH ) . ' --user=USERNAME mcp-adapter serve --server=' . $server ); ?></pre>
+			</details>
+
+			<p class="description">
+				<?php
+				printf(
+					/* translators: 1: link to Application Passwords, 2: shell command. */
+					esc_html__( 'Create an %1$s, then get BASE64_VALUE with: %2$s', 'hlb-ability-registry-mcp' ),
+					'<a href="' . esc_url( admin_url( 'profile.php#application-passwords-section' ) ) . '">' . esc_html__( 'Application Password', 'hlb-ability-registry-mcp' ) . '</a>',
+					'<code>' . esc_html( $basic ) . '</code>'
+				);
+				?>
+			</p>
+		</div>
+		<?php
 	}
 
 	/**

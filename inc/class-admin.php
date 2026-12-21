@@ -155,6 +155,11 @@ class Admin {
 	 */
 	public function enqueue_assets( $hook_suffix ) {
 		$our_hooks = array_filter( [ $this->site_page_hook, $this->network_page_hook ] );
+		$sub_pages = [ 'settings_page_hlb-mcp-connections', 'tools_page_hlb-mcp-audit', 'settings_page_hlb-mcp-audit' ];
+		if ( in_array( $hook_suffix, $sub_pages, true ) ) {
+			wp_enqueue_style( 'hlb-mcp-admin', HLB_MCP_URL . 'assets/admin.css', [ 'dashicons' ], HLB_MCP_VERSION );
+			return;
+		}
 		if ( ! in_array( $hook_suffix, $our_hooks, true ) ) {
 			return;
 		}
@@ -477,6 +482,9 @@ class Admin {
 								'<a href="' . esc_url( admin_url( 'profile.php#application-passwords-section' ) ) . '">' . esc_html__( 'Application Password', 'hlb-ability-registry-mcp' ) . '</a>'
 							);
 							?>
+						</p>
+						<p>
+							<a href="<?php echo esc_url( admin_url( 'options-general.php?page=hlb-mcp-connections' ) ); ?>"><?php esc_html_e( 'Connect a client and manage connections', 'hlb-ability-registry-mcp' ); ?> &rarr;</a>
 						</p>
 					</td>
 				</tr>
