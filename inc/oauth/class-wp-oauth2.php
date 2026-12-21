@@ -86,6 +86,44 @@ class Wp_Oauth2 implements Provider {
 	}
 
 	/**
+	 * Scopes are not enforced by this server yet, so none are advertised.
+	 *
+	 * @return bool
+	 */
+	public function supports_scopes(): bool {
+		return false;
+	}
+
+	/**
+	 * Approved clients.
+	 *
+	 * @return array[]
+	 */
+	public function clients(): array {
+		$posts = get_posts(
+			[
+				'post_type'      => 'oauth2_client',
+				'post_status'    => 'publish',
+				'posts_per_page' => 100,
+				'orderby'        => 'title',
+				'order'          => 'ASC',
+			]
+		);
+
+		$clients = [];
+		foreach ( $posts as $post ) {
+			$client = \WP\OAuth2\Client::get_by_post_id( $post->ID );
+			if ( $client ) {
+				$clients[] = [
+					'id'    => (string) $client->get_id(),
+					'label' => (string) $client->get_name(),
+				];
+			}
+		}
+		return $clients;
+	}
+
+	/**
 	 * Metadata document URL for a site-relative path.
 	 *
 	 * @param string $resource_path Path relative to the home URL.

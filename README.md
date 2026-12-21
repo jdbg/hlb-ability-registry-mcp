@@ -164,6 +164,21 @@ The handler receives the request's `input` array and returns either a value (arr
 `WP_Error`. Once registered, the ability shows up in the settings UI like any built-in one and is
 gated by the same enabled-set resolver — nothing else to wire up.
 
+## Connections
+
+**Settings → MCP Connections** lists every Application Password on the site and, with an OAuth
+server plugin, every approved OAuth client. Each can use all enabled abilities (the default) or
+only a subset you tick. The limit applies to MCP and to the Abilities REST API alike, tools a
+connection can't use are left out of its MCP tool list, and refused calls show as denied in the
+audit log. It never grants more than the user's own capabilities.
+
+**OAuth scopes.** When the OAuth server issues scoped tokens, the endpoint advertises
+`mcp:read`, `mcp:write` and `mcp:destructive`, taken from each ability's annotations
+(destructive covers write, write covers read). A call outside the token's scopes is refused with
+`insufficient_scope`. Scopes are only advertised when the provider reports that it enforces
+them, so clients never request scopes the server would reject. Change an ability's scope with
+`hlb_mcp_ability_scope`.
+
 ## Audit log
 
 Every MCP tool call and every direct `wp-abilities/v1/.../run` request for an enabled ability is
