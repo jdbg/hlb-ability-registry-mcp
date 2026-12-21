@@ -136,7 +136,7 @@ class Policy {
 	 * @return string
 	 */
 	public static function scope_for( $ability ) {
-		$object = function_exists( 'wp_get_ability' ) ? wp_get_ability( $ability ) : null;
+		$object = function_exists( 'wp_has_ability' ) && wp_has_ability( $ability ) ? wp_get_ability( $ability ) : null;
 		$notes  = $object ? (array) ( $object->get_meta()['annotations'] ?? [] ) : [];
 
 		if ( ! empty( $notes['destructive'] ) ) {

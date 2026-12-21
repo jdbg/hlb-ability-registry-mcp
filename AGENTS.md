@@ -60,7 +60,11 @@ Three separate systems, wired together by this plugin:
 
 ### The single-resolver invariant (most important)
 
-`Settings::enabled_ids()` is the **one** function that decides which abilities are live. It is
+`Settings::enabled_ids()` is the **one** function that decides which abilities are live. It may
+also hold ids of abilities registered by core or other plugins (`Settings::is_external_id()`):
+`Abilities` skips those (they register themselves) and `Server` keeps them only if
+`wp_has_ability()` is true when the server is created. The resolver can't check existence itself,
+because it runs while abilities register. It is
 called by **both** `Abilities` (which `wp_register_ability()`s each enabled id) **and** `Server`
 (which passes the same ids to `create_server()`). Never compute the enabled set anywhere else —
 if registration and the server tool list diverge, the adapter logs `ability '…' does not exist`

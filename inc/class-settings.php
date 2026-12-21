@@ -62,8 +62,18 @@ class Settings {
 			$ids  = isset( $site['enabled'] ) ? (array) $site['enabled'] : $this->registry->default_enabled_ids();
 		}
 
-		$available = array_keys( $this->registry->available() );
-		$ids       = array_values( array_intersect( $ids, $available ) );
+		// Built-in ids must be available here; abilities from core and other
+		// plugins are kept by id shape only, because this runs while abilities
+		// register. The server drops any that don't exist.
+		$available = array_flip( array_keys( $this->registry->available() ) );
+		$ids       = array_values(
+			array_filter(
+				$ids,
+				function ( $id ) use ( $available ) {
+					return isset( $available[ $id ] ) || $this->is_external_id( $id );
+				}
+			)
+		);
 
 		/**
 		 * Filter the resolved enabled ability ids for the current site.
@@ -209,9 +219,37 @@ class Settings {
 	 * @return string[]
 	 */
 	public function sanitize_ids( array $ids ) {
-		$valid = $this->registry->all_ids();
+		$valid = array_flip( $this->registry->all_ids() );
 		$ids   = array_map( 'sanitize_text_field', $ids );
-		return array_values( array_intersect( $ids, $valid ) );
+
+		return array_values(
+			array_unique(
+				array_filter(
+					$ids,
+					function ( $id ) use ( $valid ) {
+						if ( isset( $valid[ $id ] ) ) {
+							return true;
+						}
+						return $this->is_external_id( $id ) && ( ! did_action( 'init' ) || wp_has_ability( $id ) );
+					}
+				)
+			)
+		);
+	}
+
+	/**
+	 * Whether an id names an ability from core or another plugin that may be
+	 * exposed: well-formed, not in this plugin's registry, not one of the
+	 * MCP Adapter's own abilities.
+	 *
+	 * @param mixed $id Candidate id.
+	 * @return bool
+	 */
+	public function is_external_id( $id ) {
+		return is_string( $id )
+			&& 1 === preg_match( '#^[a-z0-9-]+/[a-z0-9-]+$#', $id )
+			&& 0 !== strpos( $id, 'mcp-adapter/' )
+			&& ! in_array( $id, $this->registry->all_ids(), true );
 	}
 
 	/* ------------------------------------------------------------- Server naming */

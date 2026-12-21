@@ -128,8 +128,10 @@ class Admin {
 	protected function ability_labels() {
 		$labels = [];
 		foreach ( $this->settings->enabled_ids() as $id ) {
-			$ability       = function_exists( 'wp_get_ability' ) ? wp_get_ability( $id ) : null;
-			$labels[ $id ] = $ability ? $ability->get_label() : $id;
+			if ( ! wp_has_ability( $id ) ) {
+				continue;
+			}
+			$labels[ $id ] = wp_get_ability( $id )->get_label();
 		}
 		return $labels;
 	}

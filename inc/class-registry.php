@@ -1203,6 +1203,37 @@ class Registry {
 	}
 
 	/**
+	 * Abilities registered by core or other plugins that this plugin can
+	 * expose, shaped like registry entries for the settings screen. Only
+	 * call after the abilities registry has initialised.
+	 *
+	 * @return array<string,array>
+	 */
+	public function external() {
+		if ( ! function_exists( 'wp_get_abilities' ) ) {
+			return [];
+		}
+
+		$own      = array_flip( $this->all_ids() );
+		$external = [];
+		foreach ( wp_get_abilities() as $ability ) {
+			$name = $ability->get_name();
+			if ( isset( $own[ $name ] ) || 0 === strpos( $name, 'mcp-adapter/' ) ) {
+				continue;
+			}
+			$meta              = $ability->get_meta();
+			$external[ $name ] = [
+				'label'       => $ability->get_label(),
+				'description' => $ability->get_description(),
+				'category'    => 'external',
+				'annotations' => isset( $meta['annotations'] ) ? (array) $meta['annotations'] : [],
+			];
+		}
+		ksort( $external );
+		return $external;
+	}
+
+	/**
 	 * Abilities whose environment condition is satisfied on the current site.
 	 *
 	 * @return array<string,array>
