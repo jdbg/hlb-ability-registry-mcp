@@ -164,6 +164,20 @@ The handler receives the request's `input` array and returns either a value (arr
 `WP_Error`. Once registered, the ability shows up in the settings UI like any built-in one and is
 gated by the same enabled-set resolver — nothing else to wire up.
 
+## Resources and prompts
+
+Besides tools, the server can offer MCP resources and prompts. All three are off by default:
+
+| Ability | MCP type | What it gives the client |
+|---|---|---|
+| `hlb/site-info-resource` | resource `site://info` | Site name, URL, language and timezone |
+| `hlb/site-style` | resource `site://style` | Palette, gradients, fonts, font sizes, layout widths and main colours from theme.json |
+| `hlb/draft-in-site-style` | prompt (`topic`, optional `post_type`) | A brief built from the site's voice and three recent posts, asking for a draft via the create post tool |
+
+Abilities from core or other plugins that set `meta.mcp.type` to `resource` or `prompt` are offered
+the same way. Connection limits apply to the lists and to reads, and resource reads and prompt
+calls are recorded in the audit log.
+
 ## Abilities from core and other plugins
 
 The settings screen has an **Other plugins & core** tab listing every ability registered on the

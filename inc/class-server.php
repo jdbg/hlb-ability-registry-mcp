@@ -60,15 +60,21 @@ class Server {
 		}
 
 		// Abilities from core or other plugins only count when they exist now.
-		$tools = array_values(
-			array_filter(
-				$this->settings->enabled_ids(),
-				function ( $id ) {
-					return ! $this->settings->is_external_id( $id ) || wp_has_ability( $id );
-				}
-			)
-		);
-		if ( empty( $tools ) ) {
+		$parts = [
+			'tool'     => [],
+			'resource' => [],
+			'prompt'   => [],
+		];
+		foreach ( $this->settings->enabled_ids() as $id ) {
+			if ( ! wp_has_ability( $id ) ) {
+				continue;
+			}
+			$type             = wp_get_ability( $id )->get_meta()['mcp']['type'] ?? 'tool';
+			$type             = isset( $parts[ $type ] ) ? $type : 'tool';
+			$parts[ $type ][] = $id;
+		}
+		$tools = $parts['tool'];
+		if ( empty( $tools ) && empty( $parts['resource'] ) && empty( $parts['prompt'] ) ) {
 			return; // Nothing enabled — do not register an empty server.
 		}
 
@@ -89,7 +95,9 @@ class Server {
 			$transports,
 			$this->error_handler(),
 			$this->observability_handler(),
-			$tools                                // Ability ids exposed as MCP tools.
+			$tools,
+			$parts['resource'],
+			$parts['prompt']
 		);
 	}
 

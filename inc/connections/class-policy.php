@@ -62,6 +62,8 @@ class Policy {
 		// Before the audit recorder (10), so its entry reads "denied".
 		add_filter( 'wp_ability_permission_result', [ $this, 'check' ], 5, 2 );
 		add_filter( 'mcp_adapter_tools_list', [ $this, 'filter_tools' ], 10, 2 );
+		add_filter( 'mcp_adapter_resources_list', [ $this, 'filter_resources' ], 10, 2 );
+		add_filter( 'mcp_adapter_prompts_list', [ $this, 'filter_prompts' ], 10, 2 );
 		add_filter( 'hlb_mcp_oauth_scopes', [ $this, 'advertised_scopes' ] );
 	}
 
@@ -247,16 +249,51 @@ class Policy {
 	 * @return array
 	 */
 	public function filter_tools( $tools, $server = null ) {
-		if ( ! is_array( $tools ) || ! is_object( $server ) || ! method_exists( $server, 'get_server_id' ) || $server->get_server_id() !== $this->settings->server_slug() ) {
-			return $tools;
+		return $this->filter_list( $tools, $server, 'name', 'get_mcp_tool' );
+	}
+
+	/**
+	 * Hide resources this connection can't read.
+	 *
+	 * @param array  $resources Resource DTOs.
+	 * @param object $server    MCP server.
+	 * @return array
+	 */
+	public function filter_resources( $resources, $server = null ) {
+		return $this->filter_list( $resources, $server, 'uri', 'get_mcp_resource' );
+	}
+
+	/**
+	 * Hide prompts this connection can't use.
+	 *
+	 * @param array  $prompts Prompt DTOs.
+	 * @param object $server  MCP server.
+	 * @return array
+	 */
+	public function filter_prompts( $prompts, $server = null ) {
+		return $this->filter_list( $prompts, $server, 'name', 'get_mcp_prompt' );
+	}
+
+	/**
+	 * Drop list entries whose ability the connection may not use.
+	 *
+	 * @param array  $items  DTOs.
+	 * @param object $server MCP server.
+	 * @param string $field  DTO field naming the component.
+	 * @param string $getter Server method returning the component.
+	 * @return array
+	 */
+	private function filter_list( $items, $server, $field, $getter ) {
+		if ( ! is_array( $items ) || ! is_object( $server ) || ! method_exists( $server, 'get_server_id' ) || $server->get_server_id() !== $this->settings->server_slug() ) {
+			return $items;
 		}
 
 		return array_values(
 			array_filter(
-				$tools,
-				function ( $tool ) use ( $server ) {
-					$name    = is_object( $tool ) && method_exists( $tool, 'get' ) ? (string) $tool->get( 'name' ) : '';
-					$mcp     = '' !== $name && method_exists( $server, 'get_mcp_tool' ) ? $server->get_mcp_tool( $name ) : null;
+				$items,
+				function ( $item ) use ( $server, $field, $getter ) {
+					$name    = is_object( $item ) && method_exists( $item, 'get' ) ? (string) $item->get( $field ) : '';
+					$mcp     = '' !== $name && method_exists( $server, $getter ) ? $server->$getter( $name ) : null;
 					$context = $mcp && method_exists( $mcp, 'get_observability_context' ) ? $mcp->get_observability_context() : [];
 					$ability = $context['ability_name'] ?? '';
 					return '' === $ability || null === $this->refusal( $ability );
