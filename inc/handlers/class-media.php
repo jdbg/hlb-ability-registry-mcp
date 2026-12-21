@@ -124,4 +124,52 @@ class Media {
 		$host = wp_parse_url( $url, PHP_URL_HOST );
 		return is_string( $host ) && in_array( strtolower( $host ), array_map( 'strtolower', $allowed ), true );
 	}
+
+	/**
+	 * Update an attachment's alt text, caption, title or description.
+	 *
+	 * @param array $input { id, alt?, caption?, title?, description? }.
+	 * @return array|WP_Error
+	 */
+	public static function update_media( array $input ) {
+		$id   = isset( $input['id'] ) ? (int) $input['id'] : 0;
+		$post = $id ? get_post( $id ) : null;
+		if ( ! $post || 'attachment' !== $post->post_type ) {
+			return new WP_Error( 'hlb_mcp_not_found', __( 'Attachment not found.', 'hlb-ability-registry-mcp' ), [ 'status' => 404 ] );
+		}
+		if ( ! current_user_can( 'edit_post', $id ) ) {
+			return new WP_Error( 'hlb_mcp_forbidden', __( 'You cannot edit this attachment.', 'hlb-ability-registry-mcp' ), [ 'status' => 403 ] );
+		}
+
+		if ( isset( $input['alt'] ) ) {
+			update_post_meta( $id, '_wp_attachment_image_alt', sanitize_text_field( (string) $input['alt'] ) );
+		}
+
+		$postarr = [ 'ID' => $id ];
+		if ( isset( $input['caption'] ) ) {
+			$postarr['post_excerpt'] = wp_kses_post( (string) $input['caption'] );
+		}
+		if ( isset( $input['title'] ) ) {
+			$postarr['post_title'] = sanitize_text_field( (string) $input['title'] );
+		}
+		if ( isset( $input['description'] ) ) {
+			$postarr['post_content'] = wp_kses_post( (string) $input['description'] );
+		}
+		if ( count( $postarr ) > 1 ) {
+			$result = wp_update_post( $postarr, true );
+			if ( is_wp_error( $result ) ) {
+				return $result;
+			}
+		}
+
+		$post = get_post( $id );
+		return [
+			'id'          => $id,
+			'title'       => $post->post_title,
+			'alt'         => (string) get_post_meta( $id, '_wp_attachment_image_alt', true ),
+			'caption'     => $post->post_excerpt,
+			'description' => $post->post_content,
+			'url'         => wp_get_attachment_url( $id ),
+		];
+	}
 }
