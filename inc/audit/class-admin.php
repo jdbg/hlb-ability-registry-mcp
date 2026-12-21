@@ -161,6 +161,13 @@ class Admin {
 						<th scope="row"><label for="hlb-mcp-retention"><?php esc_html_e( 'Keep entries for', 'hlb-ability-registry-mcp' ); ?></label></th>
 						<td><input id="hlb-mcp-retention" type="number" min="1" max="3650" class="small-text" name="hlb_mcp_audit[retention_days]" value="<?php echo esc_attr( $settings['retention_days'] ); ?>"> <?php esc_html_e( 'days', 'hlb-ability-registry-mcp' ); ?></td>
 					</tr>
+					<tr>
+						<th scope="row"><label for="hlb-mcp-rate-limit"><?php esc_html_e( 'Rate limit', 'hlb-ability-registry-mcp' ); ?></label></th>
+						<td>
+							<input id="hlb-mcp-rate-limit" type="number" min="0" max="10000" class="small-text" name="hlb_mcp_audit[rate_limit]" value="<?php echo esc_attr( $settings['rate_limit'] ); ?>"> <?php esc_html_e( 'MCP tool calls per minute, per connection', 'hlb-ability-registry-mcp' ); ?>
+							<p class="description"><?php esc_html_e( '0 turns it off. Calls over the limit are refused and logged as rate limited.', 'hlb-ability-registry-mcp' ); ?></p>
+						</td>
+					</tr>
 				</table>
 				<?php submit_button( __( 'Save settings', 'hlb-ability-registry-mcp' ) ); ?>
 			</form>

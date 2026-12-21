@@ -144,6 +144,29 @@ The handler receives the request's `input` array and returns either a value (arr
 `WP_Error`. Once registered, the ability shows up in the settings UI like any built-in one and is
 gated by the same enabled-set resolver — nothing else to wire up.
 
+## Audit log
+
+Every MCP tool call and every direct `wp-abilities/v1/.../run` request for an enabled ability is
+recorded under **Tools → MCP Audit Log**: time, user, connection (Application Password name,
+WP-CLI or logged-in session), MCP client name, ability, result (success, denied, error, rate
+limited), duration, IP and the site it acted on. Internal PHP calls are not recorded.
+
+- **Input** is off by default because it can hold personal data. When on, keys that look like
+  secrets are masked and input is cut at 4 KB. Outputs are never stored.
+- **Retention** defaults to 90 days, purged daily by WP-Cron.
+- **Rate limit** (off by default) caps MCP tool calls per connection per minute.
+- **Privacy:** hooked into core's personal data export and erasure (erasure anonymizes the
+  entries) and suggests privacy policy text.
+- **Multisite:** one network-wide log. Each site's Tools screen shows its own entries; the
+  settings and the all-sites view are under **Network Admin → Settings → MCP Audit Log**.
+
+Hooks:
+
+- `hlb_mcp_connection` — describe the current connection, e.g. an OAuth client
+  (`type`, `id`, `label`).
+- `hlb_mcp_audit_ip` — change the recorded IP, e.g. to trust a proxy header. Only
+  `REMOTE_ADDR` is used by default.
+
 ## Multisite
 
 - **Network defaults** are set on the Network Admin → Settings → *HLB Ability Registry for MCP*

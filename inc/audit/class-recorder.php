@@ -108,11 +108,45 @@ class Recorder {
 		$input = is_object( $args ) ? (array) $args : ( is_array( $args ) ? $args : [] );
 
 		$this->pending['blog_id'] = $this->target_blog( $input );
+
+		$limited = $this->rate_limit();
+		if ( $limited ) {
+			$this->pending['limited'] = true;
+			return $limited;
+		}
 		if ( Store::settings()['log_input'] ) {
 			$this->pending['input'] = Store::encode_input( $input );
 		}
 
 		return $args;
+	}
+
+	/**
+	 * Count this connection's tool calls in the current minute.
+	 *
+	 * Approximate under concurrency: counters are transients.
+	 *
+	 * @return \WP_Error|null Error when over the limit.
+	 */
+	private function rate_limit() {
+		$limit = Store::settings()['rate_limit'];
+		if ( $limit < 1 ) {
+			return null;
+		}
+
+		$key   = 'hlb_mcp_rl_' . Connection::key( Connection::current() ) . '_' . (int) floor( time() / MINUTE_IN_SECONDS );
+		$count = (int) get_transient( $key );
+
+		if ( $count >= $limit ) {
+			return new \WP_Error(
+				'hlb_mcp_rate_limited',
+				/* translators: %d: calls per minute. */
+				sprintf( __( 'Rate limit reached: %d calls per minute. Try again shortly.', 'hlb-ability-registry-mcp' ), $limit )
+			);
+		}
+
+		set_transient( $key, $count + 1, 2 * MINUTE_IN_SECONDS );
+		return null;
 	}
 
 	/**
