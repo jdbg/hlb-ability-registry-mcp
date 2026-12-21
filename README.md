@@ -164,6 +164,9 @@ Hooks:
 
 - `hlb_mcp_connection`: describe the current connection, e.g. an OAuth client
   (`type`, `id`, `label`).
+- `hlb_mcp_expose_on_default_server`: return `true` to also let the MCP Adapter's default
+  server run an ability. Off by default, so this plugin's server is the only MCP route and
+  every call goes through its logging and limits.
 - `hlb_mcp_audit_ip`: change the recorded IP, e.g. to trust a proxy header. Only
   `REMOTE_ADDR` is used by default.
 

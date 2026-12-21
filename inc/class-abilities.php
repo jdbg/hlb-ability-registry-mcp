@@ -168,7 +168,17 @@ class Abilities {
 			'meta'                => [
 				'show_in_rest' => true,
 				'mcp'          => [
-					'public' => true,
+					/**
+					 * Whether the MCP Adapter's default server may run this ability.
+					 *
+					 * Off by default: this plugin's own server is the only MCP route,
+					 * so its logging and limits can't be bypassed through the default
+					 * server's generic execute tool. Does not affect this plugin's server.
+					 *
+					 * @param bool   $expose Whether to expose it on the default server.
+					 * @param string $id     Ability id.
+					 */
+					'public' => (bool) apply_filters( 'hlb_mcp_expose_on_default_server', false, $id ),
 					'type'   => 'tool',
 				],
 				'annotations'  => isset( $def['annotations'] ) ? $def['annotations'] : [
