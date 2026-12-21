@@ -158,9 +158,10 @@ class Abilities {
 					/**
 					 * Fires when a caller is denied one of this plugin's abilities.
 					 *
-					 * @param string $id Ability id.
+					 * @param string $id    Ability id.
+					 * @param array  $input Call input.
 					 */
-					do_action( 'hlb_mcp_permission_denied', $id );
+					do_action( 'hlb_mcp_permission_denied', $id, $input );
 				}
 				return $allowed;
 			},

@@ -72,8 +72,8 @@ class Recorder {
 	 */
 	public function hooks() {
 		add_filter( 'mcp_adapter_pre_tool_call', [ $this, 'pre_tool_call' ], 10, 4 );
-		add_filter( 'wp_ability_permission_result', [ $this, 'note_permission' ], 10, 2 );
-		add_action( 'hlb_mcp_permission_denied', [ $this, 'note_denied' ] );
+		add_filter( 'wp_ability_permission_result', [ $this, 'note_permission' ], 10, 3 );
+		add_action( 'hlb_mcp_permission_denied', [ $this, 'note_denied' ], 10, 2 );
 		add_filter( 'rest_pre_dispatch', [ $this, 'rest_start' ], 10, 1 );
 		add_filter( 'rest_post_dispatch', [ $this, 'record_rest' ], 10, 3 );
 		add_action( Store::CRON_HOOK, [ Store::class, 'purge' ] );
@@ -81,12 +81,14 @@ class Recorder {
 	}
 
 	/**
-	 * Schedule the daily retention purge once, on the main site.
+	 * Schedule the daily retention purge. Scheduled on every site where the
+	 * plugin is active, so it keeps running wherever the plugin is; the purge
+	 * is global and safe to repeat.
 	 *
 	 * @return void
 	 */
 	public function schedule_purge() {
-		if ( is_main_site() && ! wp_next_scheduled( Store::CRON_HOOK ) ) {
+		if ( ! wp_next_scheduled( Store::CRON_HOOK ) ) {
 			wp_schedule_event( time() + HOUR_IN_SECONDS, 'daily', Store::CRON_HOOK );
 		}
 	}
@@ -154,23 +156,36 @@ class Recorder {
 	 *
 	 * @param bool|\WP_Error $result       Permission result.
 	 * @param string         $ability_name Ability name.
+	 * @param mixed          $input        Call input.
 	 * @return bool|\WP_Error Result, unchanged.
 	 */
-	public function note_permission( $result, $ability_name = '' ) {
+	public function note_permission( $result, $ability_name = '', $input = null ) {
 		if ( true !== $result && in_array( $ability_name, $this->settings->enabled_ids(), true ) ) {
-			$this->pending['denied'] = true;
+			$this->note_denied( $ability_name, $input );
 		}
 		return $result;
 	}
 
 	/**
-	 * Flag a denial reported by this plugin's own permission callbacks
-	 * (covers WP 6.9 and 7.0, which have no permission result filter).
+	 * Flag a denial, keeping its input and target site. The adapter checks
+	 * permission before `mcp_adapter_pre_tool_call`, so denied calls only
+	 * reach us here. Also fired by this plugin's own permission callbacks,
+	 * which covers WP 6.9 and 7.0 (no permission result filter).
 	 *
+	 * @param string $ability_name Ability name.
+	 * @param mixed  $input        Call input.
 	 * @return void
 	 */
-	public function note_denied() {
+	public function note_denied( $ability_name = '', $input = null ) {
+		$input = is_object( $input ) ? (array) $input : ( is_array( $input ) ? $input : [] );
+
 		$this->pending['denied'] = true;
+		if ( empty( $this->pending['blog_id'] ) ) {
+			$this->pending['blog_id'] = $this->target_blog( $input );
+		}
+		if ( ! isset( $this->pending['input'] ) && Store::settings()['log_input'] ) {
+			$this->pending['input'] = Store::encode_input( $input );
+		}
 	}
 
 	/**

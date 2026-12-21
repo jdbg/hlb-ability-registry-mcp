@@ -186,7 +186,7 @@ class Store {
 		}
 
 		foreach ( $value as $key => $item ) {
-			if ( is_string( $key ) && preg_match( '/pass|secret|token|auth|key/i', $key ) ) {
+			if ( is_string( $key ) && preg_match( '/(^|[_-])(pass(word)?|secret|token|api[_-]?key|auth(orization)?)([_-]|$)/i', $key ) ) {
 				$value[ $key ] = '[redacted]';
 			} else {
 				$value[ $key ] = self::redact( $item );

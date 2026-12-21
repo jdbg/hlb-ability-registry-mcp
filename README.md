@@ -162,9 +162,9 @@ limited), duration, IP and the site it acted on. Internal PHP calls are not reco
 
 Hooks:
 
-- `hlb_mcp_connection` — describe the current connection, e.g. an OAuth client
+- `hlb_mcp_connection`: describe the current connection, e.g. an OAuth client
   (`type`, `id`, `label`).
-- `hlb_mcp_audit_ip` — change the recorded IP, e.g. to trust a proxy header. Only
+- `hlb_mcp_audit_ip`: change the recorded IP, e.g. to trust a proxy header. Only
   `REMOTE_ADDR` is used by default.
 
 ## Multisite

@@ -26,6 +26,7 @@ if ( is_multisite() ) {
 	foreach ( (array) $hlb_mcp_site_ids as $hlb_mcp_site_id ) {
 		switch_to_blog( (int) $hlb_mcp_site_id );
 		delete_option( HLB_MCP_SITE_OPTION );
+		wp_clear_scheduled_hook( 'hlb_mcp_audit_purge' );
 		restore_current_blog();
 	}
 } else {
