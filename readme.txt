@@ -4,7 +4,7 @@ Tags: abilities-api, mcp, ai, multisite, rest-api
 Requires at least: 7.1
 Tested up to: 7.2
 Requires PHP: 8.2
-Stable tag: 1.7.2
+Stable tag: 1.8.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -69,7 +69,7 @@ Yes. Per-subsite settings are always intersected with the currently-available ab
 
 == Changelog ==
 
-= Unreleased =
+= 1.8.0 =
 * Requires WordPress 7.1 and PHP 8.2.
 * Changed: destructive abilities (and trashing or spamming through the status abilities) now ask for confirmation. The first call returns a preview and a token; agents repeat the call with `confirm` set to the token. Turn it off under Tools → MCP Audit Log.
 * Changed: this plugin's abilities no longer appear on the MCP Adapter's default server, only on this plugin's own server.
