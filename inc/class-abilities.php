@@ -48,7 +48,7 @@ class Abilities {
 	 */
 	public function hooks() {
 		if ( ! function_exists( 'wp_register_ability' ) ) {
-			return; // Abilities API not present (WP < 6.9 without the feature plugin).
+			return; // Abilities API not present.
 		}
 		add_action( 'wp_abilities_api_categories_init', [ $this, 'register_categories' ] );
 		add_action( 'wp_abilities_api_init', [ $this, 'register_abilities' ] );
@@ -140,30 +140,19 @@ class Abilities {
 				}
 				return call_user_func( $handler, $input );
 			},
-			'permission_callback' => function ( $input = [] ) use ( $id, $capability, $network, $self ) {
-				$input   = is_array( $input ) ? $input : [];
-				$allowed = false;
+			'permission_callback' => function ( $input = [] ) use ( $capability, $network, $self ) {
+				$input = is_array( $input ) ? $input : [];
 				if ( $network && ! empty( $input['site'] ) ) {
 					$blog_id = $self->resolve_blog_id( $input['site'] );
-					if ( $blog_id ) {
-						switch_to_blog( $blog_id );
-						$allowed = $self->user_can( $capability );
-						restore_current_blog();
+					if ( ! $blog_id ) {
+						return false;
 					}
-				} else {
+					switch_to_blog( $blog_id );
 					$allowed = $self->user_can( $capability );
+					restore_current_blog();
+					return $allowed;
 				}
-
-				if ( ! $allowed ) {
-					/**
-					 * Fires when a caller is denied one of this plugin's abilities.
-					 *
-					 * @param string $id    Ability id.
-					 * @param array  $input Call input.
-					 */
-					do_action( 'hlb_mcp_permission_denied', $id, $input );
-				}
-				return $allowed;
+				return $self->user_can( $capability );
 			},
 			'meta'                => [
 				'show_in_rest' => true,

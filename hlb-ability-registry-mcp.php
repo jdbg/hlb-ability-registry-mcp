@@ -4,8 +4,8 @@
  * Plugin URI:        https://github.com/jdbg/hlb-ability-registry-mcp
  * Description:       Exposes a curated, admin-controlled set of WordPress Abilities to the MCP Adapter so third-party tools and AI agents can interact with the site over MCP. Multisite-ready with network defaults and per-subsite overrides. Source: https://github.com/jdbg/hlb-ability-registry-mcp
  * Version:           1.7.2
- * Requires at least: 6.9
- * Requires PHP:      7.4
+ * Requires at least: 7.1
+ * Requires PHP:      8.2
  * Requires Plugins:  mcp-adapter
  * Author:            Jordan Hlebarov
  * Author URI:        https://jdbg.com/
