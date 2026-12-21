@@ -22,6 +22,11 @@ Most "connect AI to WordPress" tools expose either everything or nothing: a sing
 * On **multisite**, each subsite gets its own on/off set, inherited from a network default unless a subsite administrator explicitly overrides it. An optional **network mode** lets the main site's server target any subsite by id, with every permission and capability check re-run inside that subsite's own context — nothing is granted network-wide by default.
 * Works with an OAuth server plugin, if you install one: the MCP endpoint then advertises OAuth discovery for itself, so clients that sign in with OAuth can connect. Application Passwords keep working either way.
 * An **audit log** (Tools → MCP Audit Log) records each MCP and REST ability call with the user, connection, client, result, duration and IP. Call input is off by default, entries expire after a retention period, an optional rate limit caps calls per connection, and core's privacy export and erasure tools cover the log.
+* **Per-connection limits** (Settings → MCP Connections): each Application Password or OAuth client can be held to a subset of the enabled abilities. When the OAuth server supports scopes, read, write and destructive scopes are enforced as well. The same page has a connect guide with the endpoint URL, setup checks and steps for Claude, Claude Code and other MCP clients.
+* **Confirmation for destructive abilities**: a delete, trash or spam call first returns a preview and a one-time token, and only runs when the agent repeats it with the token. On by default, over MCP and REST.
+* **Abilities from core and other plugins** can be exposed on the same server from the "Other plugins & core" tab, with the audit log and connection limits applied to them.
+* **MCP resources and a prompt**: site info and a theme.json style guide as resources, and a "Draft in site style" prompt.
+* **Targeted edits**: read a post as a block tree and replace, insert or remove a single block, list and restore revisions, set alt text and captions on media, and add items to classic menus.
 * Requires the [MCP Adapter](https://wordpress.org/plugins/mcp-adapter/) plugin, which projects the enabled abilities onto a standard MCP server at `/wp-json/{server-slug}/mcp`, so any MCP-speaking client or agent can call them. The enabled abilities are also reachable through core's own `/wp-json/wp-abilities/v1/` REST routes.
 
 = Source code =
@@ -63,6 +68,19 @@ Yes. Per-subsite settings are always intersected with the currently-available ab
 2. Live search narrows the list by name, id, or description across every category at once.
 
 == Changelog ==
+
+= Unreleased =
+* Requires WordPress 7.1 and PHP 8.2.
+* Changed: destructive abilities (and trashing or spamming through the status abilities) now ask for confirmation. The first call returns a preview and a token; agents repeat the call with `confirm` set to the token. Turn it off under Tools → MCP Audit Log.
+* Changed: this plugin's abilities no longer appear on the MCP Adapter's default server, only on this plugin's own server.
+* New: audit log of MCP and REST ability calls, with retention, optional input recording, an optional per-connection rate limit, and privacy export and erasure.
+* New: OAuth discovery for the MCP endpoint when an OAuth server plugin is installed.
+* New: Settings → MCP Connections, to limit each Application Password or OAuth client to chosen abilities, with OAuth scopes when the OAuth server supports them, and a connect guide for MCP clients.
+* New: expose abilities registered by core and other plugins from the "Other plugins & core" tab.
+* New: site info and site style resources, and a "Draft in site style" prompt.
+* New abilities: list and restore revisions, get post blocks, update a single block, update media details, list menus and add menu items. All off by default.
+* New: `open_world` annotations, `required_capabilities` for abilities with a single capability, and STDIO setup docs.
+* Fix: saving posts, terms, media alt text and SEOPress fields no longer strips backslashes, which damaged block attributes such as escaped characters.
 
 = 1.7.2 =
 * Adopted the Human Made coding standards and the automated release workflow. No functional changes.
