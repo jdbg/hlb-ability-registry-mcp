@@ -1,0 +1,15 @@
+{
+  "mcpServers": {
+    "hlb-local": {
+      "type": "stdio",
+      "command": "wp",
+      "args": [
+        "--path=/path/to/wordpress",
+        "--user=admin",
+        "mcp-adapter",
+        "serve",
+        "--server=hlb_mysite_com"
+      ]
+    }
+  }
+}

@@ -164,9 +164,17 @@ class Abilities {
 					'readonly'    => null,
 					'destructive' => null,
 					'idempotent'  => null,
+					'open_world'  => null,
 				],
 			],
 		];
+
+		// Let core check a plain capability up front (WP 7.2+), which also drives
+		// capability-based discovery. Skipped for any-of lists, which core would AND,
+		// and in network mode, where the check must run on the target subsite.
+		if ( ! $network && is_string( $capability ) && '' !== $capability && method_exists( 'WP_Ability', 'get_required_capabilities' ) ) {
+			$args['required_capabilities'] = [ $capability ];
+		}
 
 		if ( isset( $def['input_schema'] ) ) {
 			$args['input_schema'] = $this->normalize_schema( $def['input_schema'] );
