@@ -94,6 +94,12 @@ final class Plugin {
 		$this->oauth = new OAuth\Integration( $this->settings );
 		$this->oauth->hooks();
 
+		// Per-connection limits.
+		( new Connections\Policy( $this->settings, $this->oauth ) )->hooks();
+		if ( is_admin() ) {
+			( new Connections\Admin( $this->settings, $this->oauth ) )->hooks();
+		}
+
 		// Abilities registration (always, so wp-abilities/v1 + Command Palette see them).
 		( new Abilities( $this->registry, $this->settings ) )->hooks();
 

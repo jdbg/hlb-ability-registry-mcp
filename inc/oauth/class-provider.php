@@ -45,6 +45,20 @@ interface Provider {
 	public function client(): ?array;
 
 	/**
+	 * Whether access tokens carry granted scopes this plugin can enforce.
+	 *
+	 * @return bool
+	 */
+	public function supports_scopes(): bool;
+
+	/**
+	 * Registered, approved clients.
+	 *
+	 * @return array[] Each with keys id and label.
+	 */
+	public function clients(): array;
+
+	/**
 	 * URL of the protected resource metadata document for a site-relative path.
 	 *
 	 * @param string $resource_path Path relative to the home URL, e.g. /wp-json/hlb_example_com/mcp.

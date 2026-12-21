@@ -15,7 +15,7 @@ defined( 'ABSPATH' ) || exit;
  */
 class Store {
 
-	const DB_VERSION  = '1';
+	const DB_VERSION  = '2';
 	const DB_OPTION   = 'hlb_mcp_audit_db';
 	const OPTION      = 'hlb_mcp_audit';
 	const CRON_HOOK   = 'hlb_mcp_audit_purge';
@@ -29,7 +29,7 @@ class Store {
 	const LENGTHS = [
 		'transport'        => 20,
 		'connection_type'  => 20,
-		'connection_id'    => 64,
+		'connection_id'    => 191,
 		'connection_label' => 191,
 		'client_name'      => 191,
 		'ability'          => 191,
@@ -73,7 +73,7 @@ class Store {
 				user_id bigint(20) unsigned NOT NULL DEFAULT 0,
 				transport varchar(20) NOT NULL DEFAULT '',
 				connection_type varchar(20) NOT NULL DEFAULT '',
-				connection_id varchar(64) NOT NULL DEFAULT '',
+				connection_id varchar(191) NOT NULL DEFAULT '',
 				connection_label varchar(191) NOT NULL DEFAULT '',
 				client_name varchar(191) NOT NULL DEFAULT '',
 				ability varchar(191) NOT NULL DEFAULT '',
